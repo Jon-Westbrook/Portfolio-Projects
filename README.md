@@ -4,7 +4,7 @@
 
 I take products from strategy to systems to production—bringing design, engineering, and multidisciplinary teams together to build thoughtful digital experiences.
 
-**[Explore the live portfolio →](https://jonwest.dev/)**
+**[Checkout some of my work →](https://jonwest.dev/)**
 
 ---
 
@@ -22,7 +22,7 @@ The live portfolio is the best place to explore project stories, visuals, and de
 
 ## About this repository
 
-This is the source repository for [jonwest.dev](https://jonwest.dev/). The site is built with semantic HTML, custom CSS, and vanilla JavaScript, and is hosted on Firebase Hosting.
+This is the source repository for [jonwest.dev](https://jonwest.dev/).
 
 - [`public/index.html`](public/index.html) — portfolio gallery and case-study carousel
 - [`public/assets/`](public/assets/) — project imagery and supporting assets
@@ -38,4 +38,4 @@ npx firebase-tools emulators:start --only hosting
 
 ---
 
-[GitHub](https://github.com/Jon-Westbrook) · [LinkedIn](https://www.linkedin.com/in/jonathonwestbrook/)
+*A living portfolio source repo—updated as the work evolves.*
