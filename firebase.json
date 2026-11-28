@@ -1,6 +1,43 @@
 {
   "hosting": {
     "public": "public",
+    "redirects": [
+      {
+        "source": "/patterns/04-Templates-T03a-Tables-Reporting/04-Templates-T03a-Tables-Reporting.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T03a-Tables-Reporting/04-Templates-T03a-Tables-Reporting.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T0-Patternlab-Splash/04-Templates-T0-Patternlab-Splash.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T0-Patternlab-Splash/04-Templates-T0-Patternlab-Splash.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T01a-Authentication/04-Templates-T01a-Authentication.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T01a-Authentication/04-Templates-T01a-Authentication.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T01b-Password-Forgot/04-Templates-T01b-Password-Forgot.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T01b-Password-Forgot/04-Templates-T01b-Password-Forgot.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T02-Home/04-Templates-T02-Home.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T02-Home/04-Templates-T02-Home.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T07-Customer-Profile/04-Templates-T07-Customer-Profile.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T07-Customer-Profile/04-Templates-T07-Customer-Profile.rendered.html",
+        "type": 302
+      },
+      {
+        "source": "/patterns/04-Templates-T08-Article/04-Templates-T08-Article.rendered.html",
+        "destination": "/cardx/patterns/04-Templates-T08-Article/04-Templates-T08-Article.rendered.html",
+        "type": 302
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",

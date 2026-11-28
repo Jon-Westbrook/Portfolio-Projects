@@ -9989,7 +9989,7 @@ nav#sidebar.active ~ #content {
   position: relative;
   z-index: 900; }
   .cp-heading .caret {
-    background-image: url("../../images/caret.svg");
+    background-image: url("../images/caret.svg");
     background-size: 14px 8px;
     background-repeat: no-repeat;
     height: 8px;
@@ -10013,7 +10013,7 @@ nav#sidebar.active ~ #content {
     top: 56px;
     display: block; }
   .customer .icon-pencil {
-    background-image: url("../../images/pencil.svg");
+    background-image: url("../images/pencil.svg");
     background-size: 9px 9px;
     background-repeat: no-repeat;
     height: 9px;
