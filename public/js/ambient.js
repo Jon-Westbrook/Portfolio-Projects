@@ -1,12 +1,13 @@
 /*
  * Ambient aurora background (Neon dusk), plain WebGL1.
  *
- * A GPU port of the Home Desktop board's CSS aurora, so it matches the design:
+ * A GPU port of the design boards' CSS aurora, so it matches the design:
  *   base:   repeating-linear-gradient(100deg) dark bands (300% wide) over a
  *           pink → amber → violet gradient (200% wide);
  *   ::after the same bands (200%) over the gradient (100%), difference-blended,
  *           the bands drifting by 5% of the page width per second (300% / 60s);
- *   then saturate(.7) brightness(.85) at 30% opacity, evenly over the page.
+ *   then saturate(.7) brightness(.85) at 32% opacity, full width, fading out
+ *   from 40% to 85% down the page (the Horizon + Ask Jon board's mask).
  *
  * Animates on every device. Pauses while the tab is hidden. Reduced motion
  * renders one still frame. Without WebGL the page keeps its plain background.
@@ -70,7 +71,10 @@
 
       float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(lum), col, 0.7) * 0.85;            // saturate(.7) brightness(.85)
-      gl_FragColor = vec4(mix(BG, col, 0.3), 1.0);      // opacity .3
+      // Horizon board mask: full to 40% down the page, gone by 85%.
+      float down = 1.0 - gl_FragCoord.y / uRes.y;
+      float mask = 1.0 - clamp((down - 0.40) / 0.45, 0.0, 1.0);
+      gl_FragColor = vec4(mix(BG, col, 0.32 * mask), 1.0); // opacity .32
     }
   `;
 
