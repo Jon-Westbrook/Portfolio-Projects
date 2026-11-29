@@ -1,11 +1,12 @@
 /*
  * Ambient aurora background (Neon dusk), plain WebGL1.
  *
- * Two layers of 100-degree stripes, as in a CSS "aurora" background: a dark
- * banding layer over a pink → amber → violet gradient, combined with a
- * lighten blend against a slowly drifting copy. The result is muted
- * (70% saturation, 85% brightness) and covers the whole page, a little
- * stronger at the top so text lower down stays calm.
+ * A GPU port of the Home Desktop board's CSS aurora, so it matches the design:
+ *   base:   repeating-linear-gradient(100deg) dark bands (300% wide) over a
+ *           pink → amber → violet gradient (200% wide);
+ *   ::after the same bands (200%) over the gradient (100%), difference-blended,
+ *           the bands drifting by 5% of the page width per second (300% / 60s);
+ *   then saturate(.7) brightness(.85) at 30% opacity, evenly over the page.
  *
  * Animates on every device. Pauses while the tab is hidden. Reduced motion
  * renders one still frame. Without WebGL the page keeps its plain background.
@@ -28,61 +29,48 @@
     precision mediump float;
     uniform vec2 uRes;      // canvas size in device pixels
     uniform float uScale;   // device pixels per CSS pixel
-    uniform float uTime;
+    uniform float uDrift;   // drifting band phase, 0..1 of one band period
 
     const vec3 BG = vec3(0.059, 0.055, 0.051);      // #0F0E0D
     const vec3 PINK = vec3(1.0, 0.239, 0.431);      // #FF3D6E
     const vec3 AMBER = vec3(1.0, 0.624, 0.263);     // #FF9F43
     const vec3 VIOLET = vec3(0.545, 0.361, 1.0);    // #8B5CFF
+    const vec2 DIR = vec2(0.9848, -0.1736);         // 100deg, y up
 
-    // CSS stops: pink 10%, amber 15%, violet 20%, amber 25%, pink 30% (period 30%)
-    vec3 palette(float f) {
-      if (f < 0.3333) return PINK;
-      if (f < 0.5) return mix(PINK, AMBER, (f - 0.3333) / 0.1667);
-      if (f < 0.6667) return mix(AMBER, VIOLET, (f - 0.5) / 0.1667);
-      if (f < 0.8333) return mix(VIOLET, AMBER, (f - 0.6667) / 0.1667);
-      return mix(AMBER, PINK, (f - 0.8333) / 0.1667);
+    // Gradient-line length for a W x H tile at 100deg, as CSS computes it.
+    float lineLen(float w, float h) { return w * 0.9848 + h * 0.1736; }
+
+    // Stops: BG 0, BG 7%, clear 10%, clear 12%, BG 16% (period 16%). Returns BG alpha.
+    float bands(float t) {
+      float f = mod(t, 0.16);
+      if (f < 0.07) return 1.0;
+      if (f < 0.10) return 1.0 - (f - 0.07) / 0.03;
+      if (f < 0.12) return 0.0;
+      return (f - 0.12) / 0.04;
     }
 
-    // Dark banding: bg 0-7%, clear 10-12%, bg 16% (period 16%), softened.
-    float dark(float f) {
-      float a = 1.0 - smoothstep(0.38, 0.66, f);
-      a += smoothstep(0.72, 1.0, f);
-      return clamp(a, 0.0, 1.0);
+    // Stops: pink 10%, amber 15%, violet 20%, amber 25%, pink 30% (period 20%).
+    vec3 colours(float t) {
+      float f = mod(t - 0.10, 0.20);
+      if (f < 0.05) return mix(PINK, AMBER, f / 0.05);
+      if (f < 0.10) return mix(AMBER, VIOLET, (f - 0.05) / 0.05);
+      if (f < 0.15) return mix(VIOLET, AMBER, (f - 0.10) / 0.05);
+      return mix(AMBER, PINK, (f - 0.15) / 0.05);
     }
-
-    vec3 layer(float t, float darkPeriod, float colourPeriod, float phase) {
-      vec3 c = palette(fract(t / colourPeriod + phase));
-      return mix(c, BG, dark(fract(t / darkPeriod + phase * 0.7)));
-    }
-
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
     void main() {
-      vec2 p = gl_FragCoord.xy / uScale;            // CSS pixels
       vec2 res = uRes / uScale;
-      vec2 uv = p / res;
+      vec2 p = gl_FragCoord.xy / uScale - res * 0.5;   // CSS px from the centre
+      float d = dot(p, DIR);
+      float w = res.x, h = res.y;
 
-      // Stripe coordinate along the 100deg gradient direction, with a gentle wobble.
-      vec2 dir = vec2(0.9848, -0.1736);
-      float t = dot(p, dir) / res.x;
-      t += 0.018 * sin(p.y * 0.0035 + uTime * 0.05);
+      vec3 base = mix(colours(d / lineLen(2.0 * w, h) + 0.5), BG, bands(d / lineLen(3.0 * w, h) + 0.5));
+      vec3 drift = mix(colours(d / lineLen(w, h) + 0.5), BG, bands(d / lineLen(2.0 * w, h) + 0.5 + uDrift * 0.16));
+      vec3 col = abs(base - drift);                     // mix-blend-mode: difference
 
-      vec3 a = layer(t, 0.48, 0.60, 0.0);
-      vec3 b = layer(t, 0.32, 0.30, uTime / 60.0);
-      // Lighten blend keeps every hue inside the palette (difference adds greens).
-      vec3 col = max(a, b);
-
-      // Mute: saturation 70%, brightness 85%.
       float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(lum), col, 0.7) * 0.85;
-
-      // Whole page: 55% at the top easing to 40% at the bottom.
-      vec3 outc = mix(BG, col, mix(0.40, 0.55, uv.y));
-
-      // Dither to avoid banding in the dark gradients.
-      outc += (hash(gl_FragCoord.xy + uTime) - 0.5) / 255.0;
-      gl_FragColor = vec4(outc, 1.0);
+      col = mix(vec3(lum), col, 0.7) * 0.85;            // saturate(.7) brightness(.85)
+      gl_FragColor = vec4(mix(BG, col, 0.3), 1.0);      // opacity .3
     }
   `;
 
@@ -116,7 +104,7 @@
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   const u = name => gl.getUniformLocation(prog, name);
-  const uRes = u('uRes'), uScale = u('uScale'), uTime = u('uTime');
+  const uRes = u('uRes'), uScale = u('uScale'), uDrift = u('uDrift');
 
   // The aurora is soft, so render below device resolution: cheap on every GPU.
   let scale = 1;
@@ -138,7 +126,12 @@
     resize();
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uScale, scale);
-    gl.uniform1f(uTime, (now - start) / 1000);
+    // Bands move 5% of the page width per second along the 100deg line
+    // (CSS: 300% over 60s); express that as a phase of one band period.
+    const w = innerWidth, h = innerHeight;
+    const period = 0.16 * (2 * w * 0.9848 + h * 0.1736);
+    const travel = (w / 20) * 0.9848 * ((now - start) / 1000);
+    gl.uniform1f(uDrift, (travel / period) % 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
