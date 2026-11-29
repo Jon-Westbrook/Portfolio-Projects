@@ -122,14 +122,19 @@
         outline-offset: 5px;
       }
 
-      .page { width: min(var(--page-max-width), var(--page-width)); margin: 0 auto; }
+      .page {
+        display: flex;
+        flex-direction: column;
+        width: min(var(--page-max-width), var(--page-width));
+        min-height: 100dvh;
+        margin: 0 auto;
+      }
       .masthead {
         min-height: 112px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 32px;
-        border-bottom: 1px solid var(--line);
       }
       .wordmark {
         color: var(--ink);
@@ -153,72 +158,136 @@
       }
       .masthead-links a:hover { color: var(--cyan); }
 
-      .work { padding: 50px 0 88px; }
-      .project-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        column-gap: 22px;
-        row-gap: 72px;
+      /* Horizon strip: one large centre frame, neighbours shrink and fade.
+         Card transforms, opacity and --c (0..1 "centre-ness") are set in JS. */
+      .work { display: flex; flex: 1; flex-direction: column; min-height: 460px; }
+      .horizon {
+        --fw: min(40vw, calc((100dvh - 330px) * 1.7778), 880px);
+        position: relative;
+        flex: 1;
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
+        overflow: hidden;
+        cursor: grab;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
       }
+      .horizon.is-dragging { cursor: grabbing; }
       .project-card {
-        display: block;
-        width: 100%;
-        min-width: 0;
+        --c: 0;
+        position: absolute;
+        left: 50%;
+        top: 44%;
+        width: var(--fw);
+        aspect-ratio: 16 / 9;
         padding: 0;
         border: 0;
         color: inherit;
         background: transparent;
-        text-align: left;
-        cursor: pointer;
+        cursor: inherit;
+        opacity: 0;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
       }
       .project-image {
-        display: block;
-        width: 100%;
-        aspect-ratio: 16 / 9;
+        position: absolute;
+        inset: 0;
         overflow: hidden;
-        background: #1b1b1b;
+        background: var(--surface);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgb(255 61 110 / calc(30% * var(--c)));
       }
       .project-image img {
         display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+        pointer-events: none;
+        -webkit-user-drag: none;
       }
-      .project-card:hover .project-image img,
-      .project-card:focus-visible .project-image img {
-        transform: scale(1.025);
-        filter: saturate(1.06);
+      .brackets {
+        position: absolute;
+        inset: -10px;
+        opacity: var(--c);
+        pointer-events: none;
+        --b: var(--accent);
+        background:
+          linear-gradient(var(--b), var(--b)) left top / 14px 1px,
+          linear-gradient(var(--b), var(--b)) left top / 1px 14px,
+          linear-gradient(var(--b), var(--b)) right top / 14px 1px,
+          linear-gradient(var(--b), var(--b)) right top / 1px 14px,
+          linear-gradient(var(--b), var(--b)) left bottom / 14px 1px,
+          linear-gradient(var(--b), var(--b)) left bottom / 1px 14px,
+          linear-gradient(var(--b), var(--b)) right bottom / 14px 1px,
+          linear-gradient(var(--b), var(--b)) right bottom / 1px 14px;
+        background-repeat: no-repeat;
       }
-      .project-caption {
+      .mono {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .tele-top {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(100% + 18px);
         display: flex;
-        align-items: baseline;
         justify-content: space-between;
-        gap: 14px;
-        width: 100%;
-        padding-top: 14px;
+        font-size: 10px;
+        color: var(--ink);
+        opacity: var(--c);
+      }
+      .tele-top :first-child { color: var(--accent); }
+      .project-caption {
+        position: absolute;
+        top: calc(100% + 30px);
+        left: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+        max-width: calc(var(--fw) + 120px);
+        text-align: center;
+        transform: translateX(-50%);
+        opacity: var(--c);
       }
       .project-name {
-        font-size: 20px;
-        font-weight: 550;
-        letter-spacing: -.015em;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -.016em;
+        line-height: 1.1;
+        text-decoration: underline transparent;
+        text-underline-offset: 6px;
+        transition: text-decoration-color var(--t-fast) ease;
       }
-      .project-meta {
-        color: var(--muted);
-        font-size: 16px;
-        letter-spacing: .01em;
-        text-align: right;
-        white-space: nowrap;
-      }
-      .project-card:hover .project-name { text-decoration: underline; text-decoration-color: var(--cyan); text-underline-offset: 4px; }
-      .site-footer {
+      .project-card[aria-current="true"]:hover .project-name { text-decoration-color: var(--accent); }
+      .horizon-bar {
         display: flex;
-        justify-content: flex-end;
-        gap: 20px;
-        padding: 22px 0 28px;
-        border-top: 1px solid var(--line);
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 0 0 32px;
         color: var(--muted);
-        font-size: 16px;
+        font-size: 15px;
+      }
+      .horizon-hint { display: flex; align-items: center; gap: 18px; }
+      .hint-touch { display: none; }
+      .ticks { display: flex; gap: 5px; }
+      .ticks span { width: 20px; height: 2px; background: var(--ink); opacity: .35; transition: background-color var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
+      .ticks span.is-active { background: var(--accent); opacity: 1; }
+      @media (hover: none), (max-width: 700px) {
+        .hint-pointer { display: none; }
+        .hint-touch { display: inline; }
+      }
+      @media (max-width: 700px) {
+        .horizon { --fw: calc(100vw - 80px); }
+        .project-name { font-size: 24px; }
+        .project-meta { font-size: 11px; }
+        .horizon-bar { flex-direction: column; align-items: center; gap: 14px; padding-bottom: 24px; }
       }
 
       .viewer {
@@ -392,23 +461,14 @@
       .viewer-link:hover { color: var(--cyan); text-underline-offset: 8px; }
       .viewer-link[hidden] { display: none; }
 
-      @media (min-width: 1500px) {
-        .project-grid { column-gap: 28px; row-gap: 80px; }
-      }
       @media (max-width: 900px) {
         :root { --page-width: calc(100% - 48px); }
-        .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 42px 18px; }
       }
       @media (max-width: 560px) {
         :root { --page-width: calc(100% - 32px); }
         .masthead { min-height: 0; align-items: flex-start; flex-direction: column; gap: 24px; padding: 22px 0 24px; }
         .wordmark { font-size: 28px; }
         .masthead-links { width: 100%; justify-content: flex-start; column-gap: 20px; row-gap: 12px; }
-        .work { padding-top: 34px; }
-        .project-grid { grid-template-columns: 1fr; row-gap: 54px; }
-        .project-caption { padding-top: 12px; }
-        .project-name { font-size: 20px; }
-        .project-meta { max-width: 48%; white-space: normal; }
         .viewer { overflow-y: auto; padding: 12px 0 24px; }
         .viewer-header { width: var(--page-width); min-height: 62px; padding-bottom: 14px; }
         .viewer-title { font-size: 24px; }
@@ -441,7 +501,6 @@
         .viewer-project { font-size: 32px; }
         .viewer-caption { font-size: 20px; }
         .viewer-actions { justify-content: flex-start; }
-        .site-footer { font-size: 16px; }
       }
       @keyframes viewer-enter { from { opacity: 0; } to { opacity: 1; } }
       @keyframes details-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -466,36 +525,41 @@
 
       <main class="work">
         <h1 class="visually-hidden">Portfolio of Jonathon Westbrook</h1>
-        <section class="project-grid" aria-label="Selected projects">
+        <section class="horizon" aria-roledescription="carousel" aria-label="Selected projects">
           <button class="project-card" type="button" data-project="autobot" aria-haspopup="dialog" aria-label="View AUTOBOT project images">
             <span class="project-image"><img src="/assets/work/autobot-strategies.png" alt="AUTOBOT strategy leaderboard and development backtest performance" width="1439" height="809" fetchpriority="high"></span>
-            <span class="project-caption"><span class="project-name">AUTOBOT</span><span class="project-meta">AI · Autoresearch</span></span>
+            <span class="project-caption"><span class="project-name">AUTOBOT</span><span class="project-meta mono">AI · Autoresearch</span></span>
           </button>
           <button class="project-card" type="button" data-project="persona" aria-haspopup="dialog" aria-label="View Persona Builder project images">
             <span class="project-image"><img src="/assets/work/persona-home.jpg" alt="AI Persona Builder interface and agent conversation" width="1920" height="1080"></span>
-            <span class="project-caption"><span class="project-name">Persona Builder</span><span class="project-meta">AI · Synthetic personas</span></span>
+            <span class="project-caption"><span class="project-name">Persona Builder</span><span class="project-meta mono">AI · Synthetic personas</span></span>
           </button>
           <button class="project-card" type="button" data-project="futures" aria-haspopup="dialog" aria-label="View Futures Fundamentals project image">
             <span class="project-image"><img src="/assets/work/futures-fundamentals.jpg" alt="Illustrated cityscape introducing Futures Fundamentals" width="1920" height="1080"></span>
-            <span class="project-caption"><span class="project-name">Futures Fundamentals</span><span class="project-meta">Education · Motion</span></span>
+            <span class="project-caption"><span class="project-name">Futures Fundamentals</span><span class="project-meta mono">Education · Motion</span></span>
           </button>
           <button class="project-card" type="button" data-project="cardx" aria-haspopup="dialog" aria-label="View CardX project image">
             <span class="project-image"><img src="/assets/work/cardx.jpg" alt="CardX point-of-sale dashboard with sales and deposits data visualizations" width="1920" height="1080"></span>
-            <span class="project-caption"><span class="project-name">CardX</span><span class="project-meta">Product · Design system</span></span>
+            <span class="project-caption"><span class="project-name">CardX</span><span class="project-meta mono">Product · Design system</span></span>
           </button>
           <button class="project-card" type="button" data-project="icsc" aria-haspopup="dialog" aria-label="View ICSC project image">
             <span class="project-image"><img src="/assets/work/icsc.jpg" alt="ICSC website with New York skyline and event content" width="1920" height="1080"></span>
-            <span class="project-caption"><span class="project-name">ICSC</span><span class="project-meta">Digital · Design system</span></span>
+            <span class="project-caption"><span class="project-name">ICSC</span><span class="project-meta mono">Digital · Design system</span></span>
           </button>
           <button class="project-card" type="button" data-project="polling" aria-haspopup="dialog" aria-label="View VML Polling Kiosk design concept">
             <span class="project-image"><img src="/assets/work/vml-polling-concept.jpg" alt="VML Polling Kiosks dashboard concept with colorful poll results chart" width="1920" height="1080"></span>
-            <span class="project-caption"><span class="project-name">VML Polling Kiosk</span><span class="project-meta">Interface concept</span></span>
+            <span class="project-caption"><span class="project-name">VML Polling Kiosk</span><span class="project-meta mono">Interface concept</span></span>
           </button>
         </section>
       </main>
 
-      <footer class="site-footer">
+      <footer class="horizon-bar">
+        <div class="horizon-hint">
+          <span class="mono"><span class="hint-pointer">drag, scroll sideways or ← →</span><span class="hint-touch">swipe · tap to open</span></span>
+          <span class="ticks" aria-hidden="true"></span>
+        </div>
         <span>Technology, made human.</span>
+        <p class="visually-hidden" aria-live="polite" id="horizon-status"></p>
       </footer>
     </div>
 
@@ -660,9 +724,177 @@
           showSlide();
         }
 
-        document.querySelectorAll(".project-card").forEach((card) => {
-          card.addEventListener("click", () => openProject(card.dataset.project, card));
+        // Horizon strip. `pos` is the continuous position (0 = first card),
+        // `target` is where it is heading; frames run only while they differ.
+        const strip = document.querySelector(".horizon");
+        const cards = [...strip.querySelectorAll(".project-card")];
+        const ticks = document.querySelector(".ticks");
+        const status = document.getElementById("horizon-status");
+        const narrow = matchMedia("(max-width: 700px)");
+        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const count2 = (n) => String(n).padStart(2, "0");
+        const last = cards.length - 1;
+
+        // Layout at distance 0, 1, 2, 3 from the centre, from the Horizon board:
+        // x and y in frame widths, then scale and opacity.
+        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, .075, .094, .1], s: [1, .708, .625, .55], o: [1, .5, .22, 0] };
+        const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0] };
+        const at = (values, a) => {
+          const i = Math.min(2, Math.floor(a));
+          return values[i] + (values[i + 1] - values[i]) * Math.min(1, a - i);
+        };
+
+        cards.forEach((card, i) => {
+          const slides = projects[card.dataset.project].slides.length;
+          card.querySelector(".project-image").insertAdjacentHTML("afterend",
+            `<span class="brackets" aria-hidden="true"></span>` +
+            `<span class="tele-top mono" aria-hidden="true"><span>${count2(i + 1)} / ${count2(cards.length)}</span>` +
+            `<span>${count2(slides)} ${slides === 1 ? "slide" : "slides"}</span></span>`);
+          ticks.append(document.createElement("span"));
         });
+
+        let pos = 0;
+        let target = 0;
+        let active = -1;
+        let frame = 0;
+        let lastTime = 0;
+
+        function layout() {
+          const table = narrow.matches ? NARROW : WIDE;
+          const width = cards[0].offsetWidth;
+          cards.forEach((card, i) => {
+            const d = i - pos;
+            const a = Math.abs(d);
+            const x = Math.sign(d) * at(table.x, a) * width;
+            const y = at(table.y, a) * width;
+            const opacity = at(table.o, a);
+            card.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${at(table.s, a).toFixed(4)})`;
+            card.style.opacity = opacity.toFixed(3);
+            card.style.zIndex = String(10 - Math.round(a));
+            card.style.pointerEvents = opacity < .01 ? "none" : "";
+            card.style.setProperty("--c", Math.max(0, 1 - a * 1.6).toFixed(3));
+          });
+        }
+
+        function setActive(i) {
+          if (i === active) return;
+          active = i;
+          [...ticks.children].forEach((tick, j) => tick.classList.toggle("is-active", j === i));
+          cards.forEach((card, j) => card.setAttribute("aria-current", String(j === i)));
+          status.textContent = `${projects[cards[i].dataset.project].title}, ${i + 1} of ${cards.length}`;
+        }
+
+        let dragging = false;
+        function tick(now) {
+          const dt = Math.min(.05, (now - lastTime) / 1000);
+          lastTime = now;
+          if (!dragging) pos += (target - pos) * (reduceMotion.matches ? 1 : 1 - Math.exp(-10 * dt));
+          if (!dragging && Math.abs(target - pos) < .0005) pos = target;
+          layout();
+          frame = dragging || pos !== target ? requestAnimationFrame(tick) : 0;
+        }
+        function kick() {
+          if (frame) return;
+          lastTime = performance.now();
+          frame = requestAnimationFrame(tick);
+        }
+        function go(i) {
+          target = Math.max(0, Math.min(last, i));
+          setActive(target);
+          kick();
+        }
+        const stepPx = () => (narrow.matches ? NARROW : WIDE).x[1] * cards[0].offsetWidth;
+
+        cards.forEach((card, i) => {
+          card.addEventListener("click", () => {
+            if (i === active) openProject(card.dataset.project, card);
+            else go(i);
+          });
+          // Keyboard focus brings a card to the centre; a mouse click does not
+          // (so clicking a neighbour moves to it instead of opening it).
+          card.addEventListener("focus", () => { if (card.matches(":focus-visible")) go(i); });
+        });
+
+        // Drag with momentum. Capture starts only after 6px so plain clicks still reach cards.
+        let startX = 0, startPos = 0, lastX = 0, lastT = 0, velocity = 0, moved = false, swallowClick = false;
+        strip.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0) return;
+          dragging = true;
+          moved = false;
+          swallowClick = false;
+          startX = lastX = event.clientX;
+          lastT = event.timeStamp;
+          startPos = pos;
+          velocity = 0;
+        });
+        strip.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          const dx = event.clientX - startX;
+          if (!moved) {
+            if (Math.abs(dx) < 6) return;
+            moved = true;
+            strip.setPointerCapture(event.pointerId);
+            strip.classList.add("is-dragging");
+          }
+          let p = startPos - dx / stepPx();
+          if (p < 0) p *= .35;
+          if (p > last) p = last + (p - last) * .35;
+          const dt = (event.timeStamp - lastT) / 1000;
+          if (dt > 0) velocity = .8 * velocity + .2 * (-(event.clientX - lastX) / stepPx() / dt);
+          lastX = event.clientX;
+          lastT = event.timeStamp;
+          pos = target = p;
+          kick();
+        });
+        function endDrag() {
+          if (!dragging) return;
+          dragging = false;
+          strip.classList.remove("is-dragging");
+          if (moved) {
+            swallowClick = true;
+            go(Math.round(pos + Math.max(-.6, Math.min(.6, velocity * .15))));
+          } else {
+            kick();
+          }
+        }
+        strip.addEventListener("pointerup", endDrag);
+        strip.addEventListener("pointercancel", endDrag);
+        strip.addEventListener("click", (event) => {
+          if (!swallowClick) return;
+          swallowClick = false;
+          event.stopPropagation();
+          event.preventDefault();
+        }, true);
+
+        // Wheel and trackpad: follow continuously, then snap in the scroll direction.
+        let wheelTimer = 0, wheelDir = 0;
+        strip.addEventListener("wheel", (event) => {
+          if (event.ctrlKey || dialog.open) return;
+          const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+          if (!delta) return;
+          event.preventDefault();
+          const px = event.deltaMode === 1 ? delta * 33 : delta;
+          wheelDir = Math.sign(px);
+          target = Math.max(-.3, Math.min(last + .3, target + px / stepPx()));
+          kick();
+          clearTimeout(wheelTimer);
+          wheelTimer = setTimeout(() => go(wheelDir > 0 ? Math.ceil(target - .15) : Math.floor(target + .15)), 140);
+        }, { passive: false });
+
+        document.addEventListener("keydown", (event) => {
+          if (dialog.open || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+          const moves = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last };
+          if (!(event.key in moves)) return;
+          event.preventDefault();
+          go(moves[event.key]);
+          if (cards.includes(document.activeElement)) cards[active].focus({ preventScroll: true });
+        });
+
+        addEventListener("resize", layout, { passive: true });
+        narrow.addEventListener("change", layout);
+        layout();
+        setActive(0);
+
         close.addEventListener("click", () => dialog.close());
         previous.addEventListener("click", () => step(-1));
         next.addEventListener("click", () => step(1));
