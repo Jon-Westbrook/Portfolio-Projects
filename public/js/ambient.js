@@ -1,5 +1,5 @@
 /*
- * Grid background (variant of the aurora, on the bg-grid branch).
+ * Grid background (replaced the aurora shader; see git history for it).
  *
  * A faint 48px pink grid covers the page. On a fine pointer, the grid
  * brightens within ~240px of the cursor with a soft glow, following it with
