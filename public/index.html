@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
     <script src="/js/ambient.js" defer></script>
+    <script src="/js/site.js" defer></script>
     <style>
       /* Design tokens: Neon dusk. Pink is the only interactive colour;
          violet and amber appear only in the aurora and transitions. */
@@ -321,7 +322,9 @@
         .horizon-bar { flex-direction: column; align-items: center; gap: 14px; padding-bottom: 24px; }
       }
 
+      /* Project viewer: telemetry frame (Directions board, E). */
       .viewer {
+        --vw: min(1100px, 66vw, calc((100dvh - 300px) * 1.7778));
         position: fixed;
         inset: 0;
         width: 100%;
@@ -329,213 +332,190 @@
         height: 100%;
         max-height: none;
         margin: 0;
-        padding: 20px 0 24px;
+        padding: 0;
         overflow: hidden;
         border: 0;
-        color: #f5f5f5;
-        background: #101010;
+        color: var(--ink);
+        background: var(--bg);
       }
       .viewer[open] { display: flex; flex-direction: column; }
-      .viewer::backdrop { background: #101010; }
-      .viewer[open] { animation: viewer-enter .24s ease-out both; }
-      .viewer-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: min(var(--page-max-width), var(--page-width));
-        min-height: 62px;
-        margin-inline: auto;
-        padding-bottom: 16px;
-        border-bottom: 1px solid #353535;
-      }
-      .viewer-title {
-        margin: 0;
-        font-size: 24px;
-        font-weight: 600;
-        letter-spacing: -.025em;
-      }
-      .viewer-close, .viewer-arrow {
+      .viewer::backdrop { background: var(--bg); }
+      .viewer-header { display: flex; align-items: center; justify-content: space-between; padding: 24px 40px 0; }
+      .viewer-title { margin: 0; color: var(--ink); }
+      .viewer-close {
         display: grid;
         place-items: center;
+        width: 40px;
+        height: 40px;
         padding: 0;
-        border: 1px solid #414141;
-        color: #fff;
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
         background: transparent;
         cursor: pointer;
-        transition: border-color .2s ease, color .2s ease, background .2s ease;
+        transition: border-color var(--t-fast) ease, color var(--t-fast) ease;
       }
-      .viewer-close:hover, .viewer-arrow:hover {
-        border-color: var(--cyan);
-        color: var(--cyan);
-      }
-      .viewer-close { width: 44px; height: 44px; border-radius: 50%; }
-      .viewer-close svg { display: block; width: 20px; height: 20px; }
-      .viewer-media {
-        position: relative;
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        width: min(var(--page-max-width), var(--page-width));
-        min-height: 0;
-        margin: 18px auto 16px;
-      }
-      .viewer-stage {
-        position: relative;
-        display: grid;
-        flex: 1;
-        min-height: 0;
-        place-items: center;
-        width: 100%;
-        touch-action: pan-y;
-      }
-      .viewer-image { cursor: grab; }
-      .viewer-image.is-dragging { cursor: grabbing; }
-      .viewer.is-single .viewer-image { cursor: auto; }
-      .viewer-image {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: min(1600px, calc(100vw - 220px));
-        max-height: calc(100dvh - 360px);
-        object-fit: contain;
-        background: #171717;
-        user-select: none;
-        -webkit-user-drag: none;
-      }
-      .viewer-controls {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        grid-template: "previous . next" 1fr ". pagination ." auto / 44px 1fr 44px;
-        align-items: center;
-        pointer-events: none;
-      }
-      .viewer-arrow {
-        position: relative;
-        width: 52px;
-        height: 52px;
-        border-radius: 50%;
-        font-size: 26px;
-        pointer-events: auto;
-      }
-      .viewer-arrow:disabled { opacity: .25; cursor: default; }
-      .viewer-arrow:disabled:hover { border-color: #414141; color: #fff; }
-      .viewer-previous { grid-area: previous; justify-self: start; }
-      .viewer-next { grid-area: next; justify-self: end; }
-      .viewer-pagination {
-        grid-area: pagination;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        padding-bottom: 10px;
-      }
-      .viewer-progress {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-      .viewer-progress-segment {
-        display: block;
-        width: 32px;
-        height: 8px;
-        border-radius: 999px;
-        background: #4a4a4a;
-        transition: width .2s ease, background-color .2s ease;
-      }
-      .viewer-progress-segment.is-active {
-        width: 46px;
-        background: var(--cyan);
-      }
-      .viewer-count {
-        color: #c5c5c5;
-        font-size: 20px;
-        font-variant-numeric: tabular-nums;
-      }
-      .viewer-info {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: end;
-        gap: 32px;
-        width: min(var(--page-max-width), var(--page-width));
-        margin: 0 auto;
-        padding: 20px 0 0;
-        border-top: 1px solid #353535;
-        animation: details-enter .35s .06s ease-out both;
-      }
-      .viewer-copy { max-width: 920px; }
-      .viewer-kicker {
-        margin: 0 0 8px;
-        color: #b8b8b8;
-        font-size: 16px;
-        font-weight: 550;
-        letter-spacing: .14em;
+      .viewer-close:hover { border-color: var(--accent); color: var(--accent); }
+      .viewer-close svg { display: block; width: 16px; height: 16px; }
+      .viewer-rail { position: absolute; left: 40px; top: 120px; display: flex; flex-direction: column; gap: 4px; }
+      .viewer-rail button {
+        padding: 5px 0;
+        border: 0;
+        color: var(--muted);
+        background: none;
+        font: 500 11px/1.4 var(--mono);
+        letter-spacing: .12em;
+        text-align: left;
         text-transform: uppercase;
+        cursor: pointer;
+        transition: color var(--t-fast) ease;
       }
-      .viewer-project {
-        margin: 0 0 8px;
-        color: #fff;
-        font-size: 36px;
-        font-weight: 600;
-        letter-spacing: -.035em;
-        line-height: 1.1;
+      .viewer-rail button:hover { color: var(--ink); }
+      .viewer-rail button[aria-current="true"] { color: var(--accent); }
+      /* Numbers only, so the rail never meets the arrows; the name shows on hover or focus. */
+      .viewer-rail button { position: relative; }
+      .viewer-rail .name {
+        position: absolute;
+        left: calc(100% + 10px);
+        top: 50%;
+        padding: 4px 8px;
+        color: var(--ink);
+        background: var(--surface-2);
+        white-space: nowrap;
+        opacity: 0;
+        transform: translate(-4px, -50%);
+        pointer-events: none;
+        transition: opacity var(--t-fast) ease, transform var(--t-fast) var(--ease);
       }
-      .viewer-caption { margin: 0; color: #dedede; font-size: 20px; line-height: 1.4; }
-      .viewer-caption-note { margin: 10px 0 0; color: #c0c0c0; font-size: 16px; }
-      .viewer-actions { display: flex; align-items: flex-end; justify-content: flex-end; }
-      .viewer-link {
-        color: #fff;
-        font-size: 20px;
-        font-weight: 550;
-        text-decoration-color: var(--cyan);
-        text-underline-offset: 5px;
-        transition: color .2s ease, text-underline-offset .2s ease;
+      .viewer-rail button:hover .name, .viewer-rail button:focus-visible .name { opacity: 1; transform: translate(0, -50%); }
+      .viewer-body { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 0; padding: 0 40px 32px; }
+      .viewer-stage { display: flex; align-items: center; gap: 24px; }
+      .viewer-frame { --c: 1; position: relative; width: var(--vw); margin: 34px 0; }
+      .viewer-window {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: var(--surface);
+        cursor: grab;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
       }
-      .viewer-link:hover { color: var(--cyan); text-underline-offset: 8px; }
-      .viewer-link[hidden] { display: none; }
+      .viewer-window.is-dragging, .viewer-window.is-dragging * { cursor: grabbing; }
+      .viewer.is-single .viewer-window { cursor: auto; }
+      .viewer-track { display: flex; height: 100%; will-change: transform; }
+      .viewer-slide { flex: 0 0 100%; height: 100%; }
+      .viewer-slide img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+      .viewer-readout { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; gap: 16px; font-size: 10px; }
+      .viewer-readout-top { bottom: calc(100% + 16px); color: var(--ink); }
+      .viewer-readout-top :first-child { color: var(--accent); }
+      .viewer-readout-bottom { top: calc(100% + 16px); }
+      /* Edge zones: the image edges step to the previous or next slide (desktop). */
+      .viewer-zone { position: absolute; top: 0; bottom: 0; display: none; align-items: center; width: 28%; padding: 0 24px; cursor: pointer; }
+      @media (hover: hover) and (pointer: fine) { .viewer-zone:not([hidden]) { display: flex; } }
+      .viewer-zone-prev { left: 0; justify-content: flex-start; }
+      .viewer-zone-next { right: 0; justify-content: flex-end; }
+      .viewer-zone::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity var(--t-base) var(--ease); }
+      .viewer-zone-prev::before { background: linear-gradient(270deg, transparent, rgb(255 61 110 / .12)); }
+      .viewer-zone-next::before { background: linear-gradient(90deg, transparent, rgb(255 61 110 / .12)); }
+      .viewer-pill {
+        position: relative;
+        padding: 9px 13px;
+        border-radius: 999px;
+        color: var(--bg);
+        background: var(--accent);
+        font: 500 11px/1 var(--mono);
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateX(var(--shift));
+        transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
+      }
+      .viewer-zone-prev .viewer-pill { --shift: -8px; }
+      .viewer-zone-next .viewer-pill { --shift: 8px; }
+      .viewer-zone:hover::before, .viewer-zone:hover .viewer-pill { opacity: 1; transform: none; }
+      .viewer-window.is-dragging .viewer-zone::before, .viewer-window.is-dragging .viewer-pill { opacity: 0; }
+      .viewer-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; width: var(--vw); }
+      .viewer-film { display: flex; gap: 12px; }
+      .viewer-film[hidden] { display: none; }
+      .viewer-thumb { --fill: 0; display: flex; flex: none; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+      .viewer-thumb img { display: block; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; outline: 1px solid transparent; transition: outline-color var(--t-fast) ease; }
+      .viewer-thumb[aria-current="true"] img { outline-color: var(--accent); }
+      .viewer-thumb .bar { height: 2px; background: linear-gradient(90deg, var(--accent) calc(var(--fill) * 100%), var(--line-strong) 0); }
+      .viewer-copy { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 440px; text-align: right; }
+      .viewer-description { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+      .viewer-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .viewer-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--ink); font-size: 15px; font-weight: 550; text-decoration: none; transition: color var(--t-fast) ease; }
+      .viewer-link:hover { color: var(--accent); }
+      .viewer-link svg { width: 11px; height: 11px; }
+      .viewer-note[hidden], .viewer-link[hidden] { display: none; }
+      .viewer.is-single .glitch-btn, .viewer.is-single .ro-hint { visibility: hidden; }
 
+      /* Square arrow buttons: glitch on hover (full the first time, a short
+         flicker after), plus a magnetic pull set from JS via `translate`. */
+      .glitch-btn {
+        --gd: .45s;
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        flex: none;
+        padding: 0;
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
+        background: transparent;
+        cursor: pointer;
+        transition: border-color var(--t-fast) ease, translate .32s var(--ease), opacity var(--t-fast) ease;
+      }
+      .glitch-btn[data-seen] { --gd: .16s; }
+      .glitch-btn svg { display: block; width: 16px; height: 16px; }
+      .glitch-btn > span { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+      .glitch-btn .core { z-index: 2; transition: translate .32s var(--ease); }
+      .glitch-btn .slab { inset: -1px; background: linear-gradient(90deg, var(--accent), var(--glitch)); clip-path: inset(0 100% 0 0); opacity: 0; }
+      .glitch-btn .scan { z-index: 3; background: repeating-linear-gradient(0deg, rgb(15 14 13 / .45) 0 1px, transparent 1px 3px); opacity: 0; }
+      .glitch-btn .g { z-index: 2; opacity: 0; }
+      .glitch-btn .g1 { color: var(--accent); }
+      .glitch-btn .g2 { color: var(--glitch); }
+      .glitch-btn:focus-visible { border-color: var(--accent); }
+      .glitch-btn:hover:not(:disabled) { border-color: var(--accent); animation: jolt var(--gd) steps(1) 1; }
+      .glitch-btn:hover:not(:disabled) .slab { animation: slab var(--gd) steps(1) 1 forwards; }
+      .glitch-btn:hover:not(:disabled) .scan { animation: scan var(--gd) steps(1) 1; }
+      .glitch-btn:hover:not(:disabled) .g { opacity: .9; mix-blend-mode: screen; }
+      .glitch-btn:hover:not(:disabled) .g1 { animation: gx1 var(--gd) steps(1) 1 forwards; }
+      .glitch-btn:hover:not(:disabled) .g2 { animation: gx2 var(--gd) steps(1) 1 forwards; }
+      .glitch-btn:disabled { opacity: .25; cursor: default; }
+      @keyframes jolt { 0% { transform: translate(2px, 0) skewX(-5deg); } 20% { transform: translate(-3px, 0) skewX(6deg); } 40% { transform: translate(1px, -1px); } 60%, 100% { transform: none; } }
+      @keyframes slab { 0% { opacity: 1; clip-path: inset(15% 45% 60% 0); transform: translateX(-6px); } 20% { opacity: 1; clip-path: inset(55% 0 20% 35%); transform: translateX(8px); } 40% { opacity: 1; clip-path: inset(25% 20% 45% 0); transform: translateX(-4px); } 60% { opacity: .8; clip-path: inset(0); transform: none; } 100% { opacity: .14; clip-path: inset(0); } }
+      @keyframes scan { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes gx1 { 0% { transform: translate(-5px, 1px); clip-path: inset(0 0 55% 0); } 25% { transform: translate(4px, 0); clip-path: inset(45% 0 10% 0); } 50% { transform: translate(-2px, 0); clip-path: inset(0); } 75%, 100% { transform: translate(-1px, 0); clip-path: inset(0); } }
+      @keyframes gx2 { 0% { transform: translate(5px, -1px); clip-path: inset(50% 0 0 0); } 25% { transform: translate(-4px, 0); clip-path: inset(0 0 50% 0); } 50% { transform: translate(2px, 0); clip-path: inset(0); } 75%, 100% { transform: translate(1px, 0); clip-path: inset(0); } }
+
+      /* Frame → viewer morph (View Transitions). */
+      ::view-transition-group(frame) { animation-duration: .5s; animation-timing-function: var(--ease); }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+
+      @media (max-width: 1100px) {
+        .viewer-rail { display: none; }
+      }
+      @media (max-width: 700px) {
+        .viewer { --vw: calc(100vw - 32px); overflow-y: auto; }
+        .viewer-header { padding: 16px 16px 0; }
+        .viewer-body { justify-content: flex-start; padding: 8px 16px 32px; }
+        .viewer-stage .glitch-btn { display: none; }
+        .viewer-frame { margin: 30px 0 0; }
+        .viewer-readout-bottom { display: none; }
+        .viewer-foot { flex-direction: column; gap: 20px; }
+        .viewer-film { max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+        .viewer-copy { align-items: flex-start; max-width: none; text-align: left; }
+        .viewer-description { font-size: 17px; }
+      }
       @media (max-width: 900px) {
         :root { --page-width: calc(100% - 48px); }
       }
       @media (max-width: 560px) {
         :root { --page-width: calc(100% - 32px); }
         .wordmark { font-size: 28px; }
-        .viewer { overflow-y: auto; padding: 12px 0 24px; }
-        .viewer-header { width: var(--page-width); min-height: 62px; padding-bottom: 14px; }
-        .viewer-title { font-size: 24px; }
-        .viewer-media { flex: 0 0 auto; width: 100%; margin: 20px auto 0; }
-        .viewer-stage { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; grid-template-rows: auto auto; gap: 20px 0; width: 100%; }
-        .viewer-image { grid-column: 1 / -1; grid-row: 1; width: 100vw; height: auto; max-width: none; max-height: 56dvh; object-fit: contain; }
-        .viewer-controls {
-          position: static;
-          grid-column: 1 / -1;
-          grid-row: 2;
-          grid-template: "previous pagination next" auto / 56px minmax(0, 1fr) 56px;
-          width: 100%;
-          padding: 0 16px;
-          pointer-events: auto;
-        }
-        .viewer-arrow { width: 56px; height: 56px; font-size: 28px; }
-        .viewer-pagination { gap: 12px; padding: 0; }
-        .viewer-progress { gap: 7px; }
-        .viewer-progress-segment { width: 27px; height: 8px; }
-        .viewer-progress-segment.is-active { width: 45px; }
-        .viewer-count { font-size: 20px; }
-        .viewer-info {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 18px;
-          width: var(--page-width);
-          margin: 28px auto 0;
-          padding: 24px 0 0;
-        }
-        .viewer-kicker { margin-bottom: 10px; }
-        .viewer-project { font-size: 32px; }
-        .viewer-caption { font-size: 20px; }
-        .viewer-actions { justify-content: flex-start; }
       }
-      @keyframes viewer-enter { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes details-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
       }
@@ -595,403 +575,40 @@
       </footer>
     </div>
 
-    <dialog class="viewer" aria-label="Project image viewer">
-      <div class="viewer-header">
-        <h2 class="viewer-title" id="viewer-title">Project</h2>
+    <dialog class="viewer" aria-labelledby="viewer-title">
+      <header class="viewer-header">
+        <h2 class="viewer-title mono" id="viewer-title"></h2>
         <button class="viewer-close" type="button" aria-label="Close project viewer">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </button>
-      </div>
-      <div class="viewer-media">
+      </header>
+      <nav class="viewer-rail" aria-label="Projects"></nav>
+      <div class="viewer-body">
         <div class="viewer-stage">
-          <img class="viewer-image" src="" alt="">
-          <div class="viewer-controls">
-            <button class="viewer-arrow viewer-previous" type="button" aria-label="Previous image">‹</button>
-            <div class="viewer-pagination">
-              <div class="viewer-progress" role="progressbar" aria-label="Image progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"></div>
-              <span class="viewer-count" aria-live="polite"></span>
+          <button class="glitch-btn viewer-prev" type="button" aria-label="Previous image"><span class="slab"></span><span class="g g1"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="g g2"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="core"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="scan"></span></button>
+          <div class="viewer-frame">
+            <span class="brackets" aria-hidden="true"></span>
+            <div class="viewer-readout viewer-readout-top mono" aria-hidden="true"><span class="ro-project"></span><span class="ro-slide"></span></div>
+            <div class="viewer-window">
+              <div class="viewer-track"></div>
+              <div class="viewer-zone viewer-zone-prev" aria-hidden="true"><span class="viewer-pill"></span></div>
+              <div class="viewer-zone viewer-zone-next" aria-hidden="true"><span class="viewer-pill"></span></div>
             </div>
-            <button class="viewer-arrow viewer-next" type="button" aria-label="Next image">›</button>
+            <div class="viewer-readout viewer-readout-bottom mono" aria-hidden="true"><span class="ro-meta"></span><span class="ro-hint">drag · ← →</span></div>
+          </div>
+          <button class="glitch-btn viewer-next" type="button" aria-label="Next image"><span class="slab"></span><span class="g g1"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="g g2"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="core"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="scan"></span></button>
+        </div>
+        <div class="viewer-foot">
+          <div class="viewer-film" role="group" aria-label="Slides"></div>
+          <div class="viewer-copy">
+            <p class="viewer-description"></p>
+            <p class="viewer-note"></p>
+            <a class="viewer-link" href="" target="_blank" rel="noopener noreferrer"><span></span> <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
           </div>
         </div>
-      </div>
-      <div class="viewer-info">
-        <div class="viewer-copy">
-          <p class="viewer-kicker">Case Study</p>
-          <h3 class="viewer-project"></h3>
-          <p class="viewer-caption"><span class="viewer-description"></span></p>
-          <p class="viewer-caption-note" hidden></p>
-        </div>
-        <div class="viewer-actions" hidden>
-          <a class="viewer-link" href="" target="_blank" rel="noopener noreferrer" hidden></a>
-        </div>
+        <p class="visually-hidden" aria-live="polite" id="viewer-status"></p>
       </div>
     </dialog>
 
-    <script>
-      (() => {
-        const projects = {
-          autobot: {
-            title: "AUTOBOT",
-            description: "A human-reviewed research system for exploring AI-generated trading strategy experiments.",
-            note: "Public demo uses synthetic data. Historical and modeled results are not a guarantee of future performance.",
-            link: "https://autobot-demo.netlify.app/",
-            linkText: "Open synthetic-data demo ↗",
-            slides: [
-              { src: "/assets/work/autobot-strategies.png", alt: "Strategies page showing Core Wealth performance metrics and development backtest." },
-              { src: "/assets/work/autobot-trading.png", alt: "Trading page showing historical strategy performance and execution metrics." },
-              { src: "/assets/work/autobot-health.png", alt: "System health panel showing trading and AutoResearch service status." }
-            ]
-          },
-          persona: {
-            title: "Persona Builder",
-            description: "A research tool for turning audience data into structured personas and conversational insights.",
-            slides: [
-              { src: "/assets/work/persona-home.jpg", alt: "Product introduction and AI persona assistant." },
-              { src: "/assets/work/persona-profile.jpg", alt: "Finalized audience persona with visual recommendation." },
-              { src: "/assets/work/persona-library.jpg", alt: "Persona library organized into draft and final audiences." },
-              { src: "/assets/work/persona-detail.jpg", alt: "Persona detail view with audience summary and selected signals." },
-              { src: "/assets/work/persona-social-sharers.jpg", alt: "Persona detail concept for a high-volume social-sharing audience." }
-            ]
-          },
-          futures: {
-            title: "Futures Fundamentals",
-            description: "An illustrated learning experience that makes futures and derivatives markets easier to explore.",
-            link: "https://www.futuresfundamentals.org/",
-            linkText: "Visit live site ↗",
-            slides: [
-              { src: "/assets/work/futures-fundamentals.jpg", alt: "Illustrated opening screen for Futures Fundamentals." }
-            ]
-          },
-          cardx: {
-            title: "CardX",
-            description: "A responsive point-of-sale experience supported by reusable interface components and templates.",
-            link: "/cardx/?p=Templates-T02-Home",
-            linkText: "View live project ↗",
-            slides: [
-              { src: "/assets/work/cardx.jpg", alt: "CardX home dashboard with terminal, sales, and deposit reporting." }
-            ]
-          },
-          icsc: {
-            title: "ICSC",
-            description: "A large content experience shaped by a modular design system.",
-            link: "/icsc/?p=templates-T01-Home",
-            linkText: "View live project ↗",
-            slides: [
-              { src: "/assets/work/icsc.jpg", alt: "ICSC site with city imagery and event content." }
-            ]
-          },
-          polling: {
-            title: "VML Polling Kiosk",
-            description: "A colorful dashboard concept for managing audience polls and presenting results.",
-            note: "Interface design concept; not a live product.",
-            slides: [
-              { src: "/assets/work/vml-polling-concept.jpg", alt: "Polling dashboard concept with answer controls and a live-results visualization." }
-            ]
-          }
-        };
-
-        const dialog = document.querySelector(".viewer");
-        const image = dialog.querySelector(".viewer-image");
-        const title = dialog.querySelector(".viewer-title");
-        const projectLabel = dialog.querySelector(".viewer-project");
-        const description = dialog.querySelector(".viewer-description");
-        const note = dialog.querySelector(".viewer-caption-note");
-        const count = dialog.querySelector(".viewer-count");
-        const progress = dialog.querySelector(".viewer-progress");
-        const link = dialog.querySelector(".viewer-link");
-        const actions = dialog.querySelector(".viewer-actions");
-        const previous = dialog.querySelector(".viewer-previous");
-        const next = dialog.querySelector(".viewer-next");
-        const close = dialog.querySelector(".viewer-close");
-        let activeProject;
-        let activeIndex = 0;
-        let returnFocus;
-        let touchStartX = null;
-
-        function showSlide() {
-          const project = projects[activeProject];
-          const slide = project.slides[activeIndex];
-          image.src = slide.src;
-          image.alt = slide.alt;
-          title.textContent = project.title;
-          projectLabel.textContent = project.title;
-          description.textContent = project.description;
-          note.textContent = project.note || "";
-          note.hidden = !project.note;
-          count.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(project.slides.length).padStart(2, "0")}`;
-          progress.setAttribute("aria-valuemax", String(project.slides.length));
-          progress.setAttribute("aria-valuenow", String(activeIndex + 1));
-          progress.setAttribute("aria-valuetext", `Image ${activeIndex + 1} of ${project.slides.length}`);
-          progress.replaceChildren(...project.slides.map((_, index) => {
-            const segment = document.createElement("span");
-            segment.className = `viewer-progress-segment${index === activeIndex ? " is-active" : ""}`;
-            segment.setAttribute("aria-hidden", "true");
-            return segment;
-          }));
-          dialog.classList.toggle("is-single", project.slides.length < 2);
-          previous.disabled = project.slides.length < 2;
-          next.disabled = project.slides.length < 2;
-          link.hidden = !project.link;
-          actions.hidden = !project.link;
-          if (project.link) {
-            link.href = project.link;
-            link.textContent = project.linkText;
-          }
-        }
-
-        function openProject(id, trigger) {
-          activeProject = id;
-          activeIndex = 0;
-          returnFocus = trigger;
-          showSlide();
-          dialog.showModal();
-          close.focus();
-        }
-
-        function step(direction) {
-          const slides = projects[activeProject].slides;
-          activeIndex = (activeIndex + direction + slides.length) % slides.length;
-          showSlide();
-        }
-
-        // Horizon strip. `pos` is the continuous position (0 = first card),
-        // `target` is where it is heading; frames run only while they differ.
-        const strip = document.querySelector(".horizon");
-        const cards = [...strip.querySelectorAll(".project-card")];
-        const ticks = document.querySelector(".ticks");
-        const status = document.getElementById("horizon-status");
-        const narrow = matchMedia("(max-width: 700px)");
-        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-        const count2 = (n) => String(n).padStart(2, "0");
-        const last = cards.length - 1;
-
-        // Layout at distance 0, 1, 2, 3 from the centre, from the Horizon board:
-        // x and y in frame widths (negative y sits neighbours slightly higher
-        // than the centre frame), then scale and opacity.
-        // `o` is how visible a frame is. Up to `solid` frames away it stays opaque
-        // and is darkened instead; past that it fades out with real opacity.
-        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .708, .625, .55], o: [1, .5, .22, 0], solid: 2 };
-        const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0], solid: 1 };
-        const at = (values, a) => {
-          const i = Math.min(2, Math.floor(a));
-          return values[i] + (values[i + 1] - values[i]) * Math.min(1, a - i);
-        };
-
-        cards.forEach((card, i) => {
-          const slides = projects[card.dataset.project].slides.length;
-          card.querySelector(".project-image").insertAdjacentHTML("afterend",
-            `<span class="brackets" aria-hidden="true"></span>` +
-            `<span class="tele-top mono" aria-hidden="true"><span>${count2(i + 1)} / ${count2(cards.length)}</span>` +
-            `<span>${count2(slides)} ${slides === 1 ? "slide" : "slides"}</span></span>`);
-          ticks.append(document.createElement("span"));
-        });
-
-        let pos = 0;
-        let target = 0;
-        let active = -1;
-        let frame = 0;
-        let lastTime = 0;
-
-        function layout() {
-          const table = narrow.matches ? NARROW : WIDE;
-          const width = cards[0].offsetWidth;
-          cards.forEach((card, i) => {
-            const d = i - pos;
-            const a = Math.abs(d);
-            const x = Math.sign(d) * at(table.x, a) * width;
-            const y = at(table.y, a) * width;
-            const visible = at(table.o, a);
-            const floor = table.o[table.solid];
-            const opacity = a <= table.solid ? 1 : visible / floor;
-            card.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${at(table.s, a).toFixed(4)})`;
-            card.style.opacity = opacity.toFixed(3);
-            card.style.setProperty("--dim", (1 - Math.max(visible, floor)).toFixed(3));
-            card.style.zIndex = String(10 - Math.round(a));
-            card.style.pointerEvents = opacity < .01 ? "none" : "";
-            card.style.setProperty("--c", Math.max(0, 1 - a * 1.6).toFixed(3));
-          });
-        }
-
-        function setActive(i) {
-          if (i === active) return;
-          active = i;
-          [...ticks.children].forEach((tick, j) => tick.classList.toggle("is-active", j === i));
-          cards.forEach((card, j) => card.setAttribute("aria-current", String(j === i)));
-          status.textContent = `${projects[cards[i].dataset.project].title}, ${i + 1} of ${cards.length}`;
-        }
-
-        let dragging = false;
-        function tick(now) {
-          const dt = Math.min(.05, (now - lastTime) / 1000);
-          lastTime = now;
-          // Returning from past either end is stiffer, so it reads as a bounce.
-          const rate = pos < 0 || pos > last ? 24 : 10;
-          if (!dragging) pos += (target - pos) * (reduceMotion.matches ? 1 : 1 - Math.exp(-rate * dt));
-          if (!dragging && Math.abs(target - pos) < .0005) pos = target;
-          layout();
-          frame = dragging || pos !== target ? requestAnimationFrame(tick) : 0;
-        }
-        function kick() {
-          if (frame) return;
-          lastTime = performance.now();
-          frame = requestAnimationFrame(tick);
-        }
-        function go(i) {
-          target = Math.max(0, Math.min(last, i));
-          setActive(target);
-          kick();
-        }
-        const stepPx = () => (narrow.matches ? NARROW : WIDE).x[1] * cards[0].offsetWidth;
-
-        cards.forEach((card, i) => {
-          card.addEventListener("click", () => {
-            if (i === active) openProject(card.dataset.project, card);
-            else go(i);
-          });
-          // Keyboard focus brings a card to the centre; a mouse click does not
-          // (so clicking a neighbour moves to it instead of opening it).
-          card.addEventListener("focus", () => { if (card.matches(":focus-visible")) go(i); });
-        });
-
-        // Drag with momentum. Capture starts only after 6px so plain clicks still reach cards.
-        let startX = 0, startPos = 0, lastX = 0, lastT = 0, velocity = 0, moved = false, swallowClick = false;
-        strip.addEventListener("pointerdown", (event) => {
-          if (event.button !== 0) return;
-          dragging = true;
-          moved = false;
-          swallowClick = false;
-          startX = lastX = event.clientX;
-          lastT = event.timeStamp;
-          startPos = pos;
-          velocity = 0;
-        });
-        strip.addEventListener("pointermove", (event) => {
-          if (!dragging) return;
-          const dx = event.clientX - startX;
-          if (!moved) {
-            if (Math.abs(dx) < 6) return;
-            moved = true;
-            strip.setPointerCapture(event.pointerId);
-            strip.classList.add("is-dragging");
-          }
-          let p = startPos - dx / stepPx();
-          if (p < 0) p *= .35;
-          if (p > last) p = last + (p - last) * .35;
-          const dt = (event.timeStamp - lastT) / 1000;
-          if (dt > 0) velocity = .8 * velocity + .2 * (-(event.clientX - lastX) / stepPx() / dt);
-          lastX = event.clientX;
-          lastT = event.timeStamp;
-          pos = target = p;
-          kick();
-        });
-        function endDrag() {
-          if (!dragging) return;
-          dragging = false;
-          strip.classList.remove("is-dragging");
-          if (moved) {
-            swallowClick = true;
-            go(Math.round(pos + Math.max(-.6, Math.min(.6, velocity * .15))));
-          } else {
-            kick();
-          }
-        }
-        strip.addEventListener("pointerup", endDrag);
-        strip.addEventListener("pointercancel", endDrag);
-        strip.addEventListener("click", (event) => {
-          if (!swallowClick) return;
-          swallowClick = false;
-          event.stopPropagation();
-          event.preventDefault();
-        }, true);
-
-        // Wheel and trackpad: follow continuously, then snap in the scroll direction.
-        let wheelTimer = 0, wheelDir = 0, bounceUntil = 0;
-        strip.addEventListener("wheel", (event) => {
-          if (event.ctrlKey || dialog.open) return;
-          const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-          if (!delta) return;
-          event.preventDefault();
-          const px = event.deltaMode === 1 ? delta * 33 : delta;
-          wheelDir = Math.sign(px);
-          // Pushing past an end: a short nudge that springs straight back, once per
-          // gesture, so trackpad momentum can't hold the strip off the end.
-          if ((wheelDir > 0 && target >= last) || (wheelDir < 0 && target <= 0)) {
-            if (event.timeStamp > bounceUntil) {
-              bounceUntil = event.timeStamp + 600;
-              const end = wheelDir > 0 ? last : 0;
-              target = end + wheelDir * .08;
-              kick();
-              clearTimeout(wheelTimer);
-              wheelTimer = setTimeout(() => go(end), 60);
-            }
-            return;
-          }
-          target = Math.max(0, Math.min(last, target + px / stepPx()));
-          kick();
-          clearTimeout(wheelTimer);
-          wheelTimer = setTimeout(() => go(wheelDir > 0 ? Math.ceil(target - .15) : Math.floor(target + .15)), 140);
-        }, { passive: false });
-
-        document.addEventListener("keydown", (event) => {
-          if (dialog.open || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
-          const moves = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last };
-          if (!(event.key in moves)) return;
-          event.preventDefault();
-          go(moves[event.key]);
-          if (cards.includes(document.activeElement)) cards[active].focus({ preventScroll: true });
-        });
-
-        addEventListener("resize", layout, { passive: true });
-        narrow.addEventListener("change", layout);
-        layout();
-        setActive(0);
-
-        close.addEventListener("click", () => dialog.close());
-        previous.addEventListener("click", () => step(-1));
-        next.addEventListener("click", () => step(1));
-        dialog.addEventListener("click", (event) => {
-          if (!event.target.closest(".viewer-image, .viewer-arrow, .viewer-close, a")) dialog.close();
-        });
-        dialog.addEventListener("close", () => {
-          if (returnFocus) returnFocus.focus();
-        });
-        dialog.addEventListener("keydown", (event) => {
-          if (event.key === "Tab") {
-            const focusable = [...dialog.querySelectorAll("button:not(:disabled), a[href]:not([hidden])")];
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
-              event.preventDefault();
-              last.focus();
-            } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
-              event.preventDefault();
-              first.focus();
-            }
-          } else if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            step(-1);
-          } else if (event.key === "ArrowRight") {
-            event.preventDefault();
-            step(1);
-          }
-        });
-        image.addEventListener("pointerdown", (event) => {
-          touchStartX = event.clientX;
-          image.setPointerCapture(event.pointerId);
-          image.classList.add("is-dragging");
-        });
-        image.addEventListener("lostpointercapture", () => image.classList.remove("is-dragging"));
-        image.addEventListener("pointerup", (event) => {
-          if (touchStartX === null) return;
-          const delta = event.clientX - touchStartX;
-          touchStartX = null;
-          if (Math.abs(delta) > 45) step(delta < 0 ? 1 : -1);
-        });
-        image.addEventListener("pointercancel", () => { touchStartX = null; });
-      })();
-    </script>
   </body>
 </html>
