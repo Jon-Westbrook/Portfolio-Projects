@@ -77,7 +77,7 @@
    * it is heading; render(pos) draws a frame. Frames run only while moving.
    * unit() is how many pixels of drag move one item.
    */
-  function createGlide({ surface, count, unit, render, onChange }) {
+  function createGlide({ surface, count, unit, render, onChange, rate = 10 }) {
     let n = count;
     let pos = 0, target = 0, active = -1, frame = 0, lastTime = 0;
     let dragging = false, moved = false, swallowClick = false;
@@ -90,8 +90,8 @@
       lastTime = now;
       if (!dragging) {
         // Returning from past either end is stiffer, so it reads as a bounce.
-        const rate = pos < 0 || pos > last() ? 24 : 10;
-        pos += (target - pos) * (reduceMotion.matches ? 1 : 1 - Math.exp(-rate * dt));
+        const k = pos < 0 || pos > last() ? 24 : rate;
+        pos += (target - pos) * (reduceMotion.matches ? 1 : 1 - Math.exp(-k * dt));
         if (Math.abs(target - pos) < .0005) pos = target;
       }
       render(pos);
@@ -315,6 +315,9 @@
   const link = $(".viewer-link");
   const viewerStatus = $("#viewer-status");
   let current = null;
+  const distortion = window.createDistortion?.(windowEl, { intensity: .1 });
+
+  if (distortion) distortion.onReady = () => viewerGlide.redraw();
 
   cards.forEach((card, i) => {
     const button = document.createElement("button");
@@ -328,8 +331,10 @@
     surface: windowEl,
     count: 1,
     unit: () => windowEl.offsetWidth,
+    rate: 6.5, // ~700ms per slide change, so the distortion reads
     render(pos) {
       track.style.transform = `translateX(${(-pos * windowEl.offsetWidth).toFixed(1)}px)`;
+      distortion?.draw(pos);
       [...film.children].forEach((thumb, i) => {
         const a = Math.abs(i - pos);
         thumb.style.setProperty("--fill", clamp(1 - a, 0, 1).toFixed(3));
@@ -388,7 +393,10 @@
       thumb.addEventListener("click", () => viewerGlide.go(i));
       return thumb;
     }));
+    distortion?.setImages([...track.querySelectorAll("img")]);
     film.hidden = project.slides.length < 2;
+    // Smaller thumbnails for long projects, so the description keeps its width.
+    film.style.setProperty("--thumb", project.slides.length > 3 ? "64px" : "96px");
     dialog.classList.toggle("is-single", project.slides.length < 2);
     [...rail.children].forEach((button, i) => button.setAttribute("aria-current", String(cards[i] === card)));
     viewerGlide.setCount(project.slides.length);
