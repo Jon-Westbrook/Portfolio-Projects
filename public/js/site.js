@@ -234,6 +234,9 @@
     return transition.finished.catch(() => {}).finally(() => { to.style.viewTransitionName = ""; });
   }
 
+  // Shared with js/ask.js.
+  window.jw = { morph, reduceMotion, finePointer };
+
   // ---------- Home: horizon strip ----------
 
   const strip = document.querySelector(".horizon");
@@ -246,7 +249,7 @@
   // in frame widths (negative y sits neighbours slightly higher), scale, and `o`,
   // how visible a frame is. Up to `solid` frames away it stays opaque and is
   // darkened instead (so the grid never shows through); past that it fades out.
-  const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .708, .625, .55], o: [1, .5, .22, 0], solid: 2 };
+  const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .62, .52, .45], o: [1, .32, .12, 0], solid: 2 };
   const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0], solid: 1 };
   const at = (values, a) => {
     const i = Math.min(2, Math.floor(a));
@@ -451,6 +454,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (document.querySelector(".ask[open]")) return;
     const glide = dialog.open ? viewerGlide : stripGlide;
     const count = dialog.open ? projects[current].slides.length : cards.length;
     const a = glide.active;
