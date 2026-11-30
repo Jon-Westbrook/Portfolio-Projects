@@ -203,6 +203,16 @@
         background: var(--surface);
         box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgb(255 61 110 / calc(30% * var(--c)));
       }
+      /* Side frames are darkened with an opaque wash, not made transparent,
+         so the background grid never shows through them. */
+      .project-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        opacity: var(--dim, 0);
+        pointer-events: none;
+      }
       .project-image img {
         display: block;
         width: 100%;
@@ -748,8 +758,10 @@
         // Layout at distance 0, 1, 2, 3 from the centre, from the Horizon board:
         // x and y in frame widths (negative y sits neighbours slightly higher
         // than the centre frame), then scale and opacity.
-        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .708, .625, .55], o: [1, .5, .22, 0] };
-        const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0] };
+        // `o` is how visible a frame is. Up to `solid` frames away it stays opaque
+        // and is darkened instead; past that it fades out with real opacity.
+        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .708, .625, .55], o: [1, .5, .22, 0], solid: 2 };
+        const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0], solid: 1 };
         const at = (values, a) => {
           const i = Math.min(2, Math.floor(a));
           return values[i] + (values[i + 1] - values[i]) * Math.min(1, a - i);
@@ -778,9 +790,12 @@
             const a = Math.abs(d);
             const x = Math.sign(d) * at(table.x, a) * width;
             const y = at(table.y, a) * width;
-            const opacity = at(table.o, a);
+            const visible = at(table.o, a);
+            const floor = table.o[table.solid];
+            const opacity = a <= table.solid ? 1 : visible / floor;
             card.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${at(table.s, a).toFixed(4)})`;
             card.style.opacity = opacity.toFixed(3);
+            card.style.setProperty("--dim", (1 - Math.max(visible, floor)).toFixed(3));
             card.style.zIndex = String(10 - Math.round(a));
             card.style.pointerEvents = opacity < .01 ? "none" : "";
             card.style.setProperty("--c", Math.max(0, 1 - a * 1.6).toFixed(3));
