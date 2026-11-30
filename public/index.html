@@ -333,10 +333,12 @@
       }
       .tagline span:first-child, .tagline.is-running span.is-on { opacity: 1; transform: none; }
       .tagline.is-running span:not(.is-on) { opacity: 0; transform: translateY(-6px); }
-      .hint-touch { display: none; }
       .ticks { display: flex; gap: 5px; }
       .ticks span { width: 20px; height: 2px; background: var(--ink); opacity: .35; transition: background-color var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
       .ticks span.is-active { background: var(--accent); opacity: 1; }
+      .hint-touch { display: none; }
+      /* Touch screens swap pointer hints for touch ones; the strip has none,
+         so phones show only its progress ticks. */
       @media (hover: none), (max-width: 700px) {
         .hint-pointer { display: none; }
         .hint-touch { display: inline; }
@@ -720,7 +722,7 @@
 
       <footer class="horizon-bar">
         <div class="horizon-hint">
-          <span class="mono"><span class="hint-pointer">drag · scroll · ← →</span><span class="hint-touch">swipe · tap to open</span></span>
+          <span class="mono hint-pointer">drag · scroll · ← →</span>
           <span class="ticks" aria-hidden="true"></span>
         </div>
         <p class="tagline">
