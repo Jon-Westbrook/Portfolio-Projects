@@ -81,7 +81,7 @@
     let n = count;
     let pos = 0, target = 0, active = -1, frame = 0, lastTime = 0;
     let dragging = false, moved = false, swallowClick = false;
-    let startX = 0, startPos = 0, lastX = 0, lastT = 0, velocity = 0;
+    let startX = 0, startPos = 0, samples = [], throwLimit = .6;
     let wheelTimer = 0, bounceUntil = 0;
     const last = () => n - 1;
 
@@ -128,7 +128,11 @@
       surface.classList.remove("is-dragging");
       if (moved) {
         swallowClick = true;
-        go(pos + clamp(velocity * .15, -.6, .6));
+        // Release speed over the last ~100ms, in slides per second.
+        const end = samples[samples.length - 1];
+        const from = samples.find((s) => end.t - s.t <= 100) || end;
+        const velocity = end.t > from.t ? -(end.x - from.x) / unit() / ((end.t - from.t) / 1000) : 0;
+        go(pos + clamp(velocity * .25, -throwLimit, throwLimit));
       } else {
         kick();
       }
@@ -138,10 +142,11 @@
       dragging = true;
       moved = false;
       swallowClick = false;
-      startX = lastX = event.clientX;
-      lastT = event.timeStamp;
+      startX = event.clientX;
       startPos = pos;
-      velocity = 0;
+      samples = [{ x: event.clientX, t: event.timeStamp }];
+      // A finger flick can carry two slides; a mouse throw stays within one.
+      throwLimit = event.pointerType === "mouse" ? .6 : 2;
     });
     surface.addEventListener("pointermove", (event) => {
       if (!dragging) return;
@@ -157,13 +162,12 @@
       let p = startPos - dx / unit();
       if (p < 0) p *= .35;
       if (p > last()) p = last() + (p - last()) * .35;
-      const dt = (event.timeStamp - lastT) / 1000;
-      if (dt > 0) velocity = .8 * velocity + .2 * (-(event.clientX - lastX) / unit() / dt);
-      lastX = event.clientX;
-      lastT = event.timeStamp;
+      samples.push({ x: event.clientX, t: event.timeStamp });
+      if (samples.length > 20) samples.shift();
       pos = target = p;
       kick();
     });
+    surface.addEventListener("dragstart", (event) => event.preventDefault());
     surface.addEventListener("pointerup", endDrag);
     surface.addEventListener("pointercancel", endDrag);
     surface.addEventListener("lostpointercapture", endDrag);

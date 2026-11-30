@@ -200,7 +200,11 @@
         touch-action: pan-y;
         user-select: none;
         -webkit-user-select: none;
+        -webkit-touch-callout: none;
       }
+      /* Images never take the pointer: a touch that starts on one would
+         otherwise begin the browser's image drag and cancel the swipe. */
+      .horizon img, .viewer-window img { pointer-events: none; -webkit-user-drag: none; }
       /* Cursor rule shared by both carousels: an open hand means "drag to move",
          a pointing finger means "click to open", a closed hand while dragging. */
       .project-card[aria-current="true"] { cursor: pointer; }
