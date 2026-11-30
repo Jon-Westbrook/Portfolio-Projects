@@ -399,7 +399,7 @@
       .ask-head {
         display: grid;
         place-items: center;
-        width: min(320px, 36dvh);
+        width: min(420px, 46dvh);
         aspect-ratio: 1;
         border-radius: 50%;
         color: var(--accent);
@@ -407,7 +407,7 @@
         outline: 1px solid var(--line-strong);
         transition: outline-color var(--t-base) ease, box-shadow var(--t-base) ease;
       }
-      .ask-head svg { width: 62%; height: auto; overflow: visible; }
+      .ask-head svg { width: 70%; height: auto; overflow: visible; }
       .ask[data-state="speaking"] .ask-head { outline-color: var(--accent); box-shadow: 0 0 60px rgb(255 61 110 / .25); }
       .ask-wave { width: min(360px, 80vw); height: 56px; }
       .ask-status { min-height: 1.4em; margin: 0; color: var(--ink); }
@@ -475,7 +475,7 @@
       @media (max-width: 700px) {
         .ask-header { padding: 16px 16px 0; }
         .ask-controls { padding: 0 16px 28px; }
-        .ask-head { width: min(240px, 34dvh); }
+        .ask-head { width: min(300px, 40dvh); }
         .ask-debug { left: 16px; right: 16px; max-width: none; bottom: 150px; }
       }
 
