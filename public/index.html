@@ -176,6 +176,9 @@
       /* Cursor rule shared by both carousels: an open hand means "drag to move",
          a pointing finger means "click to open", a closed hand while dragging. */
       .project-card[aria-current="true"] { cursor: pointer; }
+      /* Keyboard focus always brings a card to the centre, where the pink
+         brackets mark it, so mouse and keyboard look the same: no outline. */
+      .project-card:focus-visible { outline: none; }
       .horizon.is-dragging, .horizon.is-dragging .project-card { cursor: grabbing; }
       .project-card {
         --c: 0;
@@ -743,8 +746,9 @@
         const last = cards.length - 1;
 
         // Layout at distance 0, 1, 2, 3 from the centre, from the Horizon board:
-        // x and y in frame widths, then scale and opacity.
-        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, .075, .094, .1], s: [1, .708, .625, .55], o: [1, .5, .22, 0] };
+        // x and y in frame widths (negative y sits neighbours slightly higher
+        // than the centre frame), then scale and opacity.
+        const WIDE = { x: [0, .57, 1.3, 2.1], y: [0, -.03, -.045, -.05], s: [1, .708, .625, .55], o: [1, .5, .22, 0] };
         const NARROW = { x: [0, 1.1, 2.2, 3.3], y: [0, 0, 0, 0], s: [1, 1, 1, 1], o: [1, .4, 0, 0] };
         const at = (values, a) => {
           const i = Math.min(2, Math.floor(a));
