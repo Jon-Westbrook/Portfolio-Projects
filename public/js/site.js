@@ -170,7 +170,12 @@
     surface.addEventListener("dragstart", (event) => event.preventDefault());
     surface.addEventListener("pointerup", endDrag);
     surface.addEventListener("pointercancel", endDrag);
-    surface.addEventListener("lostpointercapture", endDrag);
+    // Only the surface losing capture ends a drag. A touch is first captured by
+    // the element under the finger; when setPointerCapture moves it to the
+    // surface, that element's lostpointercapture bubbles up here too.
+    surface.addEventListener("lostpointercapture", (event) => {
+      if (event.target === surface) endDrag();
+    });
     surface.addEventListener("click", (event) => {
       if (!swallowClick) return;
       swallowClick = false;
