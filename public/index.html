@@ -173,7 +173,10 @@
         user-select: none;
         -webkit-user-select: none;
       }
-      .horizon.is-dragging { cursor: grabbing; }
+      /* Cursor rule shared by both carousels: an open hand means "drag to move",
+         a pointing finger means "click to open", a closed hand while dragging. */
+      .project-card[aria-current="true"] { cursor: pointer; }
+      .horizon.is-dragging, .horizon.is-dragging .project-card { cursor: grabbing; }
       .project-card {
         --c: 0;
         position: absolute;
@@ -357,6 +360,9 @@
         width: 100%;
         touch-action: pan-y;
       }
+      .viewer-image { cursor: grab; }
+      .viewer-image.is-dragging { cursor: grabbing; }
+      .viewer.is-single .viewer-image { cursor: auto; }
       .viewer-image {
         display: block;
         width: auto;
@@ -699,6 +705,7 @@
             segment.setAttribute("aria-hidden", "true");
             return segment;
           }));
+          dialog.classList.toggle("is-single", project.slides.length < 2);
           previous.disabled = project.slides.length < 2;
           next.disabled = project.slides.length < 2;
           link.hidden = !project.link;
@@ -924,7 +931,12 @@
             step(1);
           }
         });
-        image.addEventListener("pointerdown", (event) => { touchStartX = event.clientX; });
+        image.addEventListener("pointerdown", (event) => {
+          touchStartX = event.clientX;
+          image.setPointerCapture(event.pointerId);
+          image.classList.add("is-dragging");
+        });
+        image.addEventListener("lostpointercapture", () => image.classList.remove("is-dragging"));
         image.addEventListener("pointerup", (event) => {
           if (touchStartX === null) return;
           const delta = event.clientX - touchStartX;
