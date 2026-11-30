@@ -218,7 +218,7 @@
 
   // Morph one element into another with a View Transition, if supported.
   function morph(from, to, update) {
-    if (!document.startViewTransition || reduceMotion.matches || !from || !to) {
+    if (!document.startViewTransition || reduceMotion.matches || document.hidden || !from || !to) {
       update();
       return Promise.resolve();
     }
@@ -230,6 +230,7 @@
     });
     // The browser may skip a transition (e.g. the tab is hidden); the update still runs.
     transition.ready.catch(() => {});
+    transition.updateCallbackDone.catch(() => {});
     return transition.finished.catch(() => {}).finally(() => { to.style.viewTransitionName = ""; });
   }
 
@@ -352,8 +353,8 @@
       roSlide.textContent = `Slide ${pad2(i + 1)} / ${pad2(n)}`;
       zonePrev.hidden = i === 0;
       zoneNext.hidden = i === n - 1;
-      glitchify(zonePrev.firstChild, `Prev · ${pad2(i)}`);
-      glitchify(zoneNext.firstChild, `Next · ${pad2(i + 2)}`);
+      zonePrev.firstChild.textContent = `Prev · ${pad2(i)}`;
+      zoneNext.firstChild.textContent = `Next · ${pad2(i + 2)}`;
       [...track.children].forEach((slide, j) => slide.setAttribute("aria-hidden", String(j !== i)));
       [...progress.children].forEach((line, j) => line.setAttribute("aria-current", String(j === i)));
       viewerStatus.textContent = n > 1 ? `Slide ${i + 1} of ${n}: ${slides[i].alt}` : "";
