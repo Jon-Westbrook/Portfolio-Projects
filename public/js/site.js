@@ -303,8 +303,6 @@
   const windowEl = $(".viewer-window");
   const track = $(".viewer-track");
   const film = $(".viewer-film");
-  const prev = $(".viewer-prev");
-  const next = $(".viewer-next");
   const zonePrev = $(".viewer-zone-prev");
   const zoneNext = $(".viewer-zone-next");
   const roProject = $(".ro-project");
@@ -345,8 +343,6 @@
       const slides = projects[current].slides;
       const n = slides.length;
       roSlide.textContent = `Slide ${pad2(i + 1)} / ${pad2(n)}`;
-      prev.disabled = i === 0;
-      next.disabled = i === n - 1;
       zonePrev.hidden = i === 0;
       zoneNext.hidden = i === n - 1;
       zonePrev.firstChild.textContent = `Prev · ${pad2(i)}`;
@@ -421,36 +417,30 @@
     });
   }
 
-  prev.addEventListener("click", () => viewerGlide.go(viewerGlide.active - 1));
-  next.addEventListener("click", () => viewerGlide.go(viewerGlide.active + 1));
   zonePrev.addEventListener("click", () => viewerGlide.go(viewerGlide.active - 1));
   zoneNext.addEventListener("click", () => viewerGlide.go(viewerGlide.active + 1));
   $(".viewer-close").addEventListener("click", closeViewer);
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeViewer(); });
   dialog.addEventListener("click", (event) => { if (event.target === dialog) closeViewer(); });
 
-  // Glitch buttons: full glitch on the first hover per visit, a short flicker after.
-  dialog.querySelectorAll(".glitch-btn").forEach((button) => {
-    button.addEventListener("animationend", () => { button.dataset.seen = ""; });
-  });
+  // ---------- Tagline: cycle the lines at the bottom ----------
 
-  // Magnetic pull: arrows lean toward a nearby cursor (fine pointers only).
-  const magnets = [prev, next];
-  dialog.addEventListener("pointermove", (event) => {
-    if (!finePointer.matches || reduceMotion.matches) return;
-    magnets.forEach((button) => {
-      const r = button.getBoundingClientRect();
-      const dx = event.clientX - (r.left + r.width / 2);
-      const dy = event.clientY - (r.top + r.height / 2);
-      const near = Math.hypot(dx, dy) < 90 && !button.disabled;
-      button.style.translate = near ? `${(dx * .2).toFixed(1)}px ${(dy * .2).toFixed(1)}px` : "";
-      button.querySelector(".core").style.translate = near ? `${(dx * .08).toFixed(1)}px ${(dy * .08).toFixed(1)}px` : "";
+  const tagline = document.querySelector(".tagline");
+  const lines = [...tagline.children];
+  let line = 0;
+  function showLine(i) {
+    lines.forEach((span, j) => {
+      span.classList.toggle("is-on", j === i);
+      span.setAttribute("aria-hidden", String(j !== i));
     });
-  });
-  dialog.addEventListener("pointerleave", () => magnets.forEach((button) => {
-    button.style.translate = "";
-    button.querySelector(".core").style.translate = "";
-  }));
+  }
+  showLine(0);
+  tagline.classList.add("is-running");
+  setInterval(() => {
+    if (document.hidden) return;
+    line = (line + 1) % lines.length;
+    showLine(line);
+  }, 4500);
 
   // ---------- Keys and resize ----------
 
