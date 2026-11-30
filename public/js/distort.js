@@ -143,7 +143,7 @@ window.createDistortion = (container, { intensity = .1 } = {}) => {
     const progress = last > 0 ? p - i : 0;
     const a = slides[i];
     const b = slides[Math.min(last, i + 1)];
-    if (!a || !b) {
+    if (!a || !b || !container.clientWidth) { // not loaded yet, or the dialog is still closed
       canvas.classList.remove("is-live");
       return false;
     }

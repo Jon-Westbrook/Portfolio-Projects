@@ -397,6 +397,7 @@
       line.addEventListener("click", () => viewerGlide.go(i));
       return line;
     }));
+    distortion?.setImages([...track.querySelectorAll("img")]);
     progress.hidden = project.slides.length < 2;
     dialog.classList.toggle("is-single", project.slides.length < 2);
     [...rail.children].forEach((button, i) => button.setAttribute("aria-current", String(cards[i] === card)));
