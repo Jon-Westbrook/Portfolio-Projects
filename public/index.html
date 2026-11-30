@@ -657,13 +657,34 @@
       @media (max-width: 1100px) {
         .viewer-rail { display: none; }
       }
-      @media (max-width: 700px) {
-        .viewer { --vw: calc(100vw - 32px); overflow-y: auto; }
-        .viewer-header { padding: 16px 16px 0; }
-        .viewer-body { justify-content: flex-start; padding: 8px 16px 32px; }
-        .viewer-frame { margin: 30px 0 0; }
-        .viewer-frame { margin-bottom: 34px; }
-        .viewer-readout-bottom { display: none; }
+      /* Touch screens: the X takes focus when the viewer opens; no ring for that. */
+      @media (hover: none) {
+        .viewer-close:focus-visible { outline: none; }
+      }
+      /* Phone, portrait: the image runs edge to edge and sits at the middle of
+         the screen (equal rows above and below it); the copy follows under it.
+         The header floats over the top so it doesn't push the image down. */
+      @media (max-width: 700px) and (orientation: portrait) {
+        .viewer { --vw: 100vw; overflow-y: auto; }
+        .viewer-header { position: absolute; inset: 0 0 auto; z-index: 3; padding: 16px 16px 0; }
+        .viewer-body { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 0; min-height: 100%; padding: 0 0 32px; }
+        .viewer-frame { grid-row: 2; margin: 0; }
+        .viewer-frame .brackets, .viewer-readout-bottom { display: none; }
+        .viewer-readout-top { padding: 0 16px; }
+        .viewer-progress { right: 10px; }
+        .viewer-copy { grid-row: 3; align-self: start; width: auto; padding: 44px 16px 0; }
+      }
+      /* Phone, landscape: the image fills the screen. The X and the slide dots
+         float over it; the copy and readouts step aside until it turns back. */
+      @media (orientation: landscape) and (max-height: 500px) {
+        .viewer-header { position: absolute; inset: 0 0 auto; z-index: 3; padding: 12px 12px 0; pointer-events: none; }
+        .viewer-title { visibility: hidden; }
+        .viewer-close { pointer-events: auto; background: rgb(15 14 13 / .6); }
+        .viewer-rail, .viewer-copy, .viewer-readout, .viewer-frame .brackets { display: none; }
+        .viewer-body { padding: 0; }
+        .viewer-frame { position: fixed; inset: 0; width: auto; margin: 0; }
+        .viewer-window { height: 100%; aspect-ratio: auto; }
+        .viewer-progress { top: auto; right: 50%; bottom: 8px; z-index: 3; transform: translateX(50%); }
       }
       @media (max-width: 900px) {
         :root { --page-width: calc(100% - 48px); }
