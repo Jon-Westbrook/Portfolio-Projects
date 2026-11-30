@@ -1,6 +1,6 @@
 # Jonathon Westbrook
 
-**Design Engineer & Director of Technology**
+**AI Full-Stack Design Engineer & Director of Technology**
 
 I like taking a good idea and working with a team to make it real.
 
