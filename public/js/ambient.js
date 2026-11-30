@@ -1,13 +1,13 @@
 /*
  * Grid background (replaced the aurora shader; see git history for it).
  *
- * A faint 48px pink grid covers the page. On a fine pointer, the grid
- * brightens within ~240px of the cursor with a soft glow, following it with
- * light damping (λ = 6). Frames run only while the lens is moving or fading,
- * so an idle page costs nothing. Touch screens see the faint grid only.
+ * A faint 48px pink grid covers the page. It brightens within ~240px of the
+ * pointer with a soft glow, following it with light damping (λ = 6): the
+ * mouse cursor on desktop, a finger on touch screens (the glow follows the
+ * touch and fades out after it lifts). Frames run only while the lens is
+ * moving or fading, so an idle page costs nothing.
  */
 (() => {
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const el = document.createElement('div');
@@ -42,16 +42,23 @@
     raf = requestAnimationFrame(tick);
   }
 
-  if (finePointer) {
-    addEventListener('pointermove', e => {
-      // Start at the pointer instead of sliding in from the corner.
-      if (target.lens === 0 && cur.lens < 0.01) { cur.x = e.clientX; cur.y = e.clientY; }
-      target.x = e.clientX; target.y = e.clientY; target.lens = 1;
-      wake();
-    }, { passive: true });
-    document.addEventListener('pointerleave', () => { target.lens = 0; wake(); });
-    addEventListener('blur', () => { target.lens = 0; wake(); });
+  function follow(e) {
+    // Start at the pointer instead of sliding in from the last spot.
+    if (cur.lens < 0.01) { cur.x = e.clientX; cur.y = e.clientY; }
+    target.x = e.clientX; target.y = e.clientY; target.lens = 1;
+    wake();
   }
+  function fade() { target.lens = 0; wake(); }
+
+  // Mouse: glow while the cursor is over the page. Touch and pen: glow while
+  // the finger is down (pointermove only fires then), fade when it lifts or
+  // the browser takes the gesture over to scroll.
+  addEventListener('pointermove', follow, { passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') follow(e); }, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fade(); }, { passive: true });
+  addEventListener('pointercancel', fade, { passive: true });
+  document.addEventListener('pointerleave', fade);
+  addEventListener('blur', fade);
 
   function mount() {
     document.body.prepend(el);

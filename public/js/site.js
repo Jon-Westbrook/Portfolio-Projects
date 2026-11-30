@@ -479,7 +479,11 @@
     stripGlide.redraw();
     if (current) viewerGlide.redraw();
   };
-  addEventListener("resize", redraw, { passive: true });
-  narrow.addEventListener("change", redraw);
+  // Observe the carousels themselves rather than window resize: on a phone
+  // rotation, resize can fire before the new layout exists, which left the
+  // viewer drawn at its portrait size.
+  const resized = new ResizeObserver(redraw);
+  resized.observe(strip);
+  resized.observe(windowEl);
   stripGlide.jump(0);
 })();

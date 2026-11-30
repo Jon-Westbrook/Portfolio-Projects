@@ -92,6 +92,11 @@
         background-size: 48px 48px;
         background-position: calc(50% - 24px) -1px;
       }
+      /* Touch screens: the glow shows only while a finger is down, so the
+         resting grid is a little brighter. */
+      @media (hover: none) {
+        .ambient-grid { background-image: linear-gradient(rgba(255, 61, 110, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 61, 110, .08) 1px, transparent 1px); }
+      }
       .ambient-grid::before, .ambient-grid::after {
         content: "";
         position: absolute;
@@ -189,6 +194,13 @@
       /* Horizon strip: one large centre frame, neighbours shrink and fade.
          Card transforms, opacity and --c (0..1 "centre-ness") are set in JS. */
       .work { display: flex; flex: 1; flex-direction: column; min-height: 460px; }
+      /* Phone, landscape: too short to size the strip by height, and Safari's
+         toolbar changes the height as you scroll. Size by width instead (stable),
+         and let the page scroll if it must. */
+      @media (orientation: landscape) and (max-height: 500px) {
+        .work { min-height: calc(44vw * .5625 + 190px); }
+        :root .horizon { --fw: 44vw; }
+      }
       .horizon {
         --fw: min(40vw, calc((100dvh - 330px) * 1.7778), 880px);
         position: relative;
