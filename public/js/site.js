@@ -209,6 +209,13 @@
     };
   }
 
+  // Subtle glitch: add pink and cyan ghost copies of a button's content.
+  function glitchify(el, html = el.innerHTML) {
+    const ghost = (n) => `<span class="g g${n}" aria-hidden="true">${html}</span>`;
+    el.innerHTML = html + ghost(1) + ghost(2);
+  }
+  document.querySelectorAll(".glitch").forEach((el) => glitchify(el));
+
   // Morph one element into another with a View Transition, if supported.
   function morph(from, to, update) {
     if (!document.startViewTransition || reduceMotion.matches || !from || !to) {
@@ -221,7 +228,9 @@
       update();
       to.style.viewTransitionName = "frame";
     });
-    return transition.finished.finally(() => { to.style.viewTransitionName = ""; });
+    // The browser may skip a transition (e.g. the tab is hidden); the update still runs.
+    transition.ready.catch(() => {});
+    return transition.finished.catch(() => {}).finally(() => { to.style.viewTransitionName = ""; });
   }
 
   // ---------- Home: horizon strip ----------
@@ -302,7 +311,7 @@
   const rail = $(".viewer-rail");
   const windowEl = $(".viewer-window");
   const track = $(".viewer-track");
-  const film = $(".viewer-film");
+  const progress = $(".viewer-progress");
   const zonePrev = $(".viewer-zone-prev");
   const zoneNext = $(".viewer-zone-next");
   const roProject = $(".ro-project");
@@ -333,10 +342,8 @@
     render(pos) {
       track.style.transform = `translateX(${(-pos * windowEl.offsetWidth).toFixed(1)}px)`;
       distortion?.draw(pos);
-      [...film.children].forEach((thumb, i) => {
-        const a = Math.abs(i - pos);
-        thumb.style.setProperty("--fill", clamp(1 - a, 0, 1).toFixed(3));
-        thumb.querySelector("img").style.opacity = Math.max(.35, 1 - a * .4).toFixed(3);
+      [...progress.children].forEach((line, i) => {
+        line.style.setProperty("--fill", clamp(1 - Math.abs(i - pos), 0, 1).toFixed(3));
       });
     },
     onChange(i) {
@@ -345,11 +352,10 @@
       roSlide.textContent = `Slide ${pad2(i + 1)} / ${pad2(n)}`;
       zonePrev.hidden = i === 0;
       zoneNext.hidden = i === n - 1;
-      zonePrev.firstChild.textContent = `Prev · ${pad2(i)}`;
-      zoneNext.firstChild.textContent = `Next · ${pad2(i + 2)}`;
+      glitchify(zonePrev.firstChild, `Prev · ${pad2(i)}`);
+      glitchify(zoneNext.firstChild, `Next · ${pad2(i + 2)}`);
       [...track.children].forEach((slide, j) => slide.setAttribute("aria-hidden", String(j !== i)));
-      [...film.children].forEach((thumb, j) => thumb.setAttribute("aria-current", String(j === i)));
-      film.children[i]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      [...progress.children].forEach((line, j) => line.setAttribute("aria-current", String(j === i)));
       viewerStatus.textContent = n > 1 ? `Slide ${i + 1} of ${n}: ${slides[i].alt}` : "";
     },
   });
@@ -380,19 +386,14 @@
       figure.append(img);
       return figure;
     }));
-    film.replaceChildren(...project.slides.map((slide, i) => {
-      const thumb = document.createElement("button");
-      thumb.type = "button";
-      thumb.className = "viewer-thumb";
-      thumb.setAttribute("aria-label", `Slide ${i + 1}`);
-      thumb.innerHTML = `<img src="${slide.src}" alt="" draggable="false"><span class="bar"></span>`;
-      thumb.addEventListener("click", () => viewerGlide.go(i));
-      return thumb;
+    progress.replaceChildren(...project.slides.map((_, i) => {
+      const line = document.createElement("button");
+      line.type = "button";
+      line.setAttribute("aria-label", `Slide ${i + 1}`);
+      line.addEventListener("click", () => viewerGlide.go(i));
+      return line;
     }));
-    distortion?.setImages([...track.querySelectorAll("img")]);
-    film.hidden = project.slides.length < 2;
-    // Smaller thumbnails for long projects, so the description keeps its width.
-    film.style.setProperty("--thumb", project.slides.length > 3 ? "64px" : "96px");
+    progress.hidden = project.slides.length < 2;
     dialog.classList.toggle("is-single", project.slides.length < 2);
     [...rail.children].forEach((button, i) => button.setAttribute("aria-current", String(cards[i] === card)));
     viewerGlide.setCount(project.slides.length);
@@ -421,7 +422,10 @@
   zoneNext.addEventListener("click", () => viewerGlide.go(viewerGlide.active + 1));
   $(".viewer-close").addEventListener("click", closeViewer);
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeViewer(); });
-  dialog.addEventListener("click", (event) => { if (event.target === dialog) closeViewer(); });
+  // Clicking anywhere off the image and controls closes the viewer.
+  dialog.addEventListener("click", (event) => {
+    if (!event.target.closest(".viewer-window, .viewer-copy, .viewer-progress, .viewer-rail, button, a")) closeViewer();
+  });
 
   // ---------- Tagline: cycle the lines at the bottom ----------
 
