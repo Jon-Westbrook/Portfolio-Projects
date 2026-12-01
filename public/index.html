@@ -642,23 +642,15 @@
       .viewer-readout-top :first-child { color: var(--accent); }
       .viewer-readout-bottom { top: calc(100% + 16px); }
       /* Edge zones: the image edges step to the previous or next slide (desktop). */
-      .viewer-zone { position: absolute; top: 0; bottom: 0; z-index: 2; display: none; width: 28%; cursor: pointer; }
-      .viewer-zone-prev { left: 0; }
-      .viewer-zone-next { right: 0; }
+      .viewer-zone { position: absolute; top: 0; bottom: 0; z-index: 2; display: none; align-items: center; width: 28%; padding: 0 24px; cursor: pointer; }
+      @media (hover: hover) and (pointer: fine) { .viewer-zone:not([hidden]) { display: flex; } }
+      .viewer-zone-prev { left: 0; justify-content: flex-start; }
+      .viewer-zone-next { right: 0; justify-content: flex-end; }
       .viewer-zone::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity var(--t-base) var(--ease); }
       .viewer-zone-prev::before { background: linear-gradient(270deg, transparent, rgb(255 61 110 / .12)); }
       .viewer-zone-next::before { background: linear-gradient(90deg, transparent, rgb(255 61 110 / .12)); }
-      /* Prev / next pills sit outside the image, level with its middle. Hovering
-         the image shows both faintly; the edge you're on (or the pill) lights
-         its pill fully. An invisible strip bridges the gap to the image so the
-         pill stays up while the pointer travels to it. */
       .viewer-pill {
-        position: absolute;
-        top: 50%;
-        z-index: 3;
-        display: none;
-        border: 0;
-        cursor: pointer;
+        position: relative;
         padding: 9px 13px;
         border-radius: 999px;
         color: var(--bg);
@@ -666,32 +658,14 @@
         font: 500 11px/1 var(--mono);
         letter-spacing: .12em;
         text-transform: uppercase;
-        white-space: nowrap;
         opacity: 0;
-        pointer-events: none;
-        transform: translate(var(--shift), -50%);
+        transform: translateX(var(--shift));
         transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
       }
-      .viewer-pill::after { content: ""; position: absolute; top: -24px; bottom: -24px; width: 28px; }
-      .viewer-pill-prev { --shift: 8px; right: calc(100% + 20px); }
-      .viewer-pill-prev::after { left: 100%; }
-      .viewer-pill-next { --shift: -8px; left: calc(100% + 20px); }
-      .viewer-pill-next::after { right: 100%; }
-      @media (hover: hover) and (pointer: fine) {
-        .viewer-zone:not([hidden]), .viewer-pill:not([hidden]) { display: block; }
-      }
-      .viewer-frame:has(.viewer-window:hover) .viewer-pill { opacity: .4; transform: translate(0, -50%); pointer-events: auto; }
-      .viewer-frame:has(.viewer-zone-prev:hover) .viewer-pill-prev,
-      .viewer-frame:has(.viewer-zone-next:hover) .viewer-pill-next,
-      .viewer-pill:hover { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
-      .viewer-zone:hover::before { opacity: 1; }
-      .viewer-frame:has(.is-dragging) .viewer-pill, .viewer-window.is-dragging .viewer-zone::before { opacity: 0; }
-      /* Too narrow for them beside the image: just inside its edges instead. */
-      @media (max-width: 760px) {
-        .viewer-pill-prev { right: auto; left: 20px; }
-        .viewer-pill-next { left: auto; right: 20px; }
-        .viewer-pill::after { display: none; }
-      }
+      .viewer-zone-prev .viewer-pill { --shift: -8px; }
+      .viewer-zone-next .viewer-pill { --shift: 8px; }
+      .viewer-zone:hover::before, .viewer-zone:hover .viewer-pill { opacity: 1; transform: none; }
+      .viewer-window.is-dragging .viewer-zone::before, .viewer-window.is-dragging .viewer-pill { opacity: 0; }
       /* Slide progress: dots under the image's bottom-right, inset clear of the
          corner bracket. The current dot stretches into a pink oval, following the
          drag. Each dot is a button that jumps to its slide. */
@@ -897,11 +871,9 @@
           <div class="viewer-readout viewer-readout-top mono" aria-hidden="true"><span class="ro-project"></span><span class="ro-slide"></span></div>
           <div class="viewer-window">
             <div class="viewer-track"></div>
-            <div class="viewer-zone viewer-zone-prev" aria-hidden="true"></div>
-            <div class="viewer-zone viewer-zone-next" aria-hidden="true"></div>
+            <div class="viewer-zone viewer-zone-prev" aria-hidden="true"><span class="viewer-pill"></span></div>
+            <div class="viewer-zone viewer-zone-next" aria-hidden="true"><span class="viewer-pill"></span></div>
           </div>
-          <button class="viewer-pill viewer-pill-prev" type="button" tabindex="-1" aria-hidden="true"></button>
-          <button class="viewer-pill viewer-pill-next" type="button" tabindex="-1" aria-hidden="true"></button>
           <div class="viewer-readout viewer-readout-bottom mono" aria-hidden="true"><span class="ro-meta"></span></div>
           <div class="viewer-progress" role="group" aria-label="Slides"></div>
         </div>

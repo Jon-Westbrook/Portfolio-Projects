@@ -326,8 +326,6 @@
   const progress = $(".viewer-progress");
   const zonePrev = $(".viewer-zone-prev");
   const zoneNext = $(".viewer-zone-next");
-  const pillPrev = $(".viewer-pill-prev");
-  const pillNext = $(".viewer-pill-next");
   const roProject = $(".ro-project");
   const roSlide = $(".ro-slide");
   const roMeta = $(".ro-meta");
@@ -364,10 +362,10 @@
       const slides = projects[current].slides;
       const n = slides.length;
       roSlide.textContent = `Slide ${pad2(i + 1)} / ${pad2(n)}`;
-      zonePrev.hidden = pillPrev.hidden = i === 0;
-      zoneNext.hidden = pillNext.hidden = i === n - 1;
-      pillPrev.textContent = `Prev · ${pad2(i)}`;
-      pillNext.textContent = `Next · ${pad2(i + 2)}`;
+      zonePrev.hidden = i === 0;
+      zoneNext.hidden = i === n - 1;
+      zonePrev.firstChild.textContent = `Prev · ${pad2(i)}`;
+      zoneNext.firstChild.textContent = `Next · ${pad2(i + 2)}`;
       [...track.children].forEach((slide, j) => slide.setAttribute("aria-hidden", String(j !== i)));
       [...progress.children].forEach((line, j) => line.setAttribute("aria-current", String(j === i)));
       viewerStatus.textContent = n > 1 ? `Slide ${i + 1} of ${n}: ${slides[i].alt}` : "";
@@ -433,8 +431,8 @@
     });
   }
 
-  [zonePrev, pillPrev].forEach((el) => el.addEventListener("click", () => viewerGlide.go(viewerGlide.active - 1)));
-  [zoneNext, pillNext].forEach((el) => el.addEventListener("click", () => viewerGlide.go(viewerGlide.active + 1)));
+  zonePrev.addEventListener("click", () => viewerGlide.go(viewerGlide.active - 1));
+  zoneNext.addEventListener("click", () => viewerGlide.go(viewerGlide.active + 1));
   $(".viewer-close").addEventListener("click", closeViewer);
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeViewer(); });
   // Clicking anywhere off the image and controls closes the viewer.
