@@ -192,19 +192,25 @@
       }
       /* Phone, landscape: links go top right so the strip can sit higher. */
       @media (orientation: landscape) and (max-height: 500px) {
-        .masthead { flex-direction: row; align-items: flex-start; padding-top: 16px; }
+        .masthead { flex-direction: row; align-items: flex-start; padding-top: 12px; }
         .masthead-links { margin-top: -10px; }
       }
 
       /* Horizon strip: one large centre frame, neighbours shrink and fade.
          Card transforms, opacity and --c (0..1 "centre-ness") are set in JS. */
       .work { display: flex; flex: 1; flex-direction: column; min-height: 460px; }
-      /* Phone, landscape: too short to size the strip by height, and Safari's
-         toolbar changes the height as you scroll. Size by width instead (stable),
-         and let the page scroll if it must. */
+      /* Phone, landscape: everything fits on one screen, so the page never
+         scrolls. Sized by svh (the height with Safari's toolbar showing), which
+         does not change as the toolbar moves. */
       @media (orientation: landscape) and (max-height: 500px) {
-        .work { min-height: calc(44vw * .5625 + 110px); }
-        :root .horizon { --fw: 44vw; }
+        .page { height: 100svh; min-height: 0; }
+        .work { min-height: 0; }
+        :root .horizon { --fw: calc((100svh - 240px) * 1.7778); }
+        .masthead { padding-bottom: 0; }
+        :root .project-card { top: 45%; }
+        :root .project-caption { top: calc(100% + 14px); gap: 4px; }
+        :root .project-name { font-size: 22px; }
+        :root .horizon-bar { padding-bottom: 12px; }
       }
       .horizon {
         --fw: min(40vw, calc((100dvh - 330px) * 1.7778), 880px);
