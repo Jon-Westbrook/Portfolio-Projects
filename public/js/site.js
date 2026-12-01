@@ -460,6 +460,20 @@
     showLine(line);
   }, 4500);
 
+  // ---------- Name: the hover colour sweep, now and then on its own ----------
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const name = document.querySelector(".wordmark-group");
+    const sweep = () => {
+      if (!document.hidden && !dialog.open) {
+        name.classList.add("is-sweeping");
+        setTimeout(() => name.classList.remove("is-sweeping"), 1400);
+      }
+      setTimeout(sweep, 9000 + Math.random() * 12000);
+    };
+    setTimeout(sweep, 3500 + Math.random() * 3000);
+  }
+
   // ---------- Keys and resize ----------
 
   document.addEventListener("keydown", (event) => {
