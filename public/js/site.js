@@ -472,7 +472,7 @@
 
   // ---------- Name: the hover colour sweep, now and then on its own ----------
 
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!reduceMotion.matches) {
     const name = document.querySelector(".wordmark-group");
     const sweep = () => {
       if (!document.hidden && !dialog.open) {
