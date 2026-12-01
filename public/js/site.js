@@ -82,7 +82,7 @@
     let pos = 0, target = 0, active = -1, frame = 0, lastTime = 0;
     let dragging = false, moved = false, swallowClick = false;
     let startX = 0, startPos = 0, samples = [], throwLimit = .6;
-    let wheelTimer = 0, bounceUntil = 0;
+    let wheelTimer = 0;
     const last = () => n - 1;
 
     function tick(now) {
@@ -183,8 +183,8 @@
       event.preventDefault();
     }, true);
 
-    // Wheel and trackpad: follow, then snap in the scroll direction. Past an end,
-    // one short nudge that springs straight back, so momentum can't hold it there.
+    // Wheel and trackpad: follow, then snap in the scroll direction. At either
+    // end it simply stops; scrolling further does nothing.
     surface.addEventListener("wheel", (event) => {
       if (event.ctrlKey || n < 2) return;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -192,17 +192,7 @@
       event.preventDefault();
       const px = event.deltaMode === 1 ? delta * 33 : delta;
       const dir = Math.sign(px);
-      if ((dir > 0 && target >= last()) || (dir < 0 && target <= 0)) {
-        if (event.timeStamp > bounceUntil) {
-          bounceUntil = event.timeStamp + 600;
-          const end = dir > 0 ? last() : 0;
-          target = end + dir * .08;
-          kick();
-          clearTimeout(wheelTimer);
-          wheelTimer = setTimeout(() => go(end), 60);
-        }
-        return;
-      }
+      if ((dir > 0 && target >= last()) || (dir < 0 && target <= 0)) return;
       target = clamp(target + px / unit(), 0, last());
       kick();
       clearTimeout(wheelTimer);
