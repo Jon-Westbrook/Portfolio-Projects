@@ -379,16 +379,25 @@
         color: var(--muted);
         font-size: 15px;
       }
-      /* Taglines share one grid cell and cross-fade in turn (js/site.js). */
+      /* Taglines share one grid cell and take turns (js/site.js). Each word
+         comes into focus in turn: blurred and low to sharp and settled, like a
+         lens pulling focus. The outgoing line drifts up and softens away. */
       .tagline { display: grid; margin: 0; text-align: center; }
-      .tagline span {
-        grid-area: 1 / 1;
+      .tagline > span { grid-area: 1 / 1; }
+      .tagline .w {
+        display: inline-block;
         opacity: 0;
-        transform: translateY(6px);
-        transition: opacity .6s var(--ease), transform .6s var(--ease);
+        filter: blur(6px);
+        transform: translateY(7px);
+        transition: opacity 1.1s var(--ease), filter 1.1s var(--ease), transform 1.1s var(--ease);
+        transition-delay: calc(var(--i) * 90ms + .35s);
       }
-      .tagline span:first-child, .tagline.is-running span.is-on { opacity: 1; transform: none; }
-      .tagline.is-running span:not(.is-on) { opacity: 0; transform: translateY(-6px); }
+      .tagline:not(.is-running) > span:first-child .w, .tagline > span.is-on .w { opacity: 1; filter: blur(0); transform: none; }
+      .tagline.is-running > span:not(.is-on) .w {
+        transform: translateY(-5px);
+        transition-duration: .8s;
+        transition-delay: calc(var(--i) * 40ms);
+      }
       .ticks { display: flex; gap: 5px; }
       .ticks span { width: 20px; height: 2px; background: var(--ink); opacity: .35; transition: background-color var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
       .ticks span.is-active { background: var(--accent); opacity: 1; }

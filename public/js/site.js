@@ -435,6 +435,17 @@
 
   const tagline = document.querySelector(".tagline");
   const lines = [...tagline.children];
+  // Wrap each word so it can come into focus on its own beat.
+  lines.forEach((span) => {
+    const words = span.textContent.trim().split(/\s+/);
+    span.replaceChildren(...words.flatMap((word, i) => {
+      const w = document.createElement("span");
+      w.className = "w";
+      w.style.setProperty("--i", i);
+      w.textContent = word;
+      return i ? [" ", w] : [w];
+    }));
+  });
   let line = 0;
   function showLine(i) {
     lines.forEach((span, j) => {
@@ -448,7 +459,7 @@
     if (document.hidden) return;
     line = (line + 1) % lines.length;
     showLine(line);
-  }, 4500);
+  }, 6500);
 
   // ---------- Name: the hover colour sweep, now and then on its own ----------
 
