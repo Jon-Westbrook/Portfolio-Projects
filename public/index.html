@@ -338,8 +338,8 @@
         line-height: 1.1;
         position: relative;
       }
-      /* The centred project's underline: a Neon dusk bar that sweeps from a
-         quarter width to full each time a project takes the centre, its violet
+      /* The centred project's underline: a Neon dusk bar that sweeps from 30%
+         width to full each time a project takes the centre, its violet
          and amber edges split apart and converging as it lands (a light RGB
          glitch). Reduced motion shows it finished. */
       .project-name::after {
@@ -354,14 +354,14 @@
         transform-origin: left;
       }
       .project-card[aria-current="true"] .project-name::after {
-        animation: underline-in .8s cubic-bezier(.16, 1, .3, 1) .1s both;
+        animation: underline-in 1.6s cubic-bezier(.45, 0, .2, 1) .1s both;
       }
       @keyframes underline-in {
         from {
-          transform: scaleX(.25);
+          transform: scaleX(.3);
           opacity: .5;
-          /* Offsets are scaled with the bar: 16px at a quarter width is 4px. */
-          box-shadow: -16px -1px 0 rgb(139 92 255 / .9), 16px 1px 0 rgb(255 159 67 / .8);
+          /* Offsets are scaled with the bar: 14px at 30% width is about 4px. */
+          box-shadow: -14px -1px 0 rgb(139 92 255 / .9), 14px 1px 0 rgb(255 159 67 / .8);
         }
         20% { opacity: 1; }
         to {
