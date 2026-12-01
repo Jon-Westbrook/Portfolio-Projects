@@ -64,6 +64,14 @@
       slides: [
         { src: "/assets/work/vml-polling-concept.jpg", alt: "Polling dashboard concept with answer controls and a live-results visualization." }
       ]
+    },
+    ibm: {
+      title: "IBM Supply Chain Consulting",
+      description: "A navigable map of IBM's supply chain consulting offer: seven service areas, each opening onto its industries, proof points and resources.",
+      slides: [
+        { src: "/assets/work/ibm-supply-chain-home.jpg", alt: "IBM Supply Chain Consulting home with a grid of seven numbered service areas." },
+        { src: "/assets/work/ibm-supply-chain-industry.jpg", alt: "Industry Supply Chain Solutions page with a diamond map of industries, Why IBM and resources." }
+      ]
     }
   };
 
