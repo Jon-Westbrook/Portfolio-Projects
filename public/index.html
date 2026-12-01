@@ -188,15 +188,15 @@
       .masthead-links svg { width: 11px; height: 11px; transition: transform var(--t-fast) var(--ease); }
       .masthead-links a:hover { color: var(--accent); }
       .masthead-links a:hover svg { transform: translate(2px, -2px); }
-      @media (max-width: 760px) {
+      /* Links sit right of the name, centred on it, everywhere except a
+         portrait phone, where they stack underneath. */
+      @media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
         .masthead { flex-direction: column; align-items: flex-start; padding-top: 24px; }
         .masthead-links { gap: 20px; margin-top: -4px; }
         .ambient-grid { --fade-top: 70px; --fade-len: 90px; }
       }
-      /* Phone, landscape: links go top right so the strip can sit higher. */
       @media (orientation: landscape) and (max-height: 500px) {
-        .masthead { flex-direction: row; align-items: flex-start; padding-top: 12px; }
-        .masthead-links { margin-top: -10px; }
+        .masthead { padding-top: 12px; }
       }
 
       /* Horizon strip: one large centre frame, neighbours shrink and fade.
