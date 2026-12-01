@@ -209,13 +209,13 @@
         .page { height: 100svh; min-height: 0; }
         .ambient-grid { --fade-top: 20px; --fade-len: 80px; }
         .work { min-height: 0; }
-        :root .horizon { --fw: calc((100svh - 240px) * 1.7778); }
+        :root .horizon { --fw: calc((100svh - 228px) * 1.7778); }
         .masthead { padding-bottom: 0; }
         :root .project-card { top: 45%; }
         :root .project-caption { top: calc(100% + 12px); gap: 14px; }
         :root .project-name { font-size: 22px; }
         :root .horizon-bar { padding-bottom: 12px; }
-        .tagline { visibility: hidden; }
+        :root .tagline { display: none; }
       }
       .horizon {
         --fw: min(40vw, calc((100dvh - 330px) * 1.7778), 880px);
@@ -370,16 +370,15 @@
           box-shadow: 0 0 0 rgb(139 92 255 / 0), 0 0 0 rgb(255 159 67 / 0);
         }
       }
+      /* Footer: progress ticks centred above the rotating tagline. */
       .horizon-bar {
         display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        gap: 24px;
+        justify-items: center;
+        gap: 14px;
         padding: 0 0 32px;
         color: var(--muted);
         font-size: 15px;
       }
-      .horizon-hint { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
       /* Taglines share one grid cell and cross-fade in turn (js/site.js). */
       .tagline { display: grid; margin: 0; text-align: center; }
       .tagline span {
@@ -394,8 +393,7 @@
       .ticks span { width: 20px; height: 2px; background: var(--ink); opacity: .35; transition: background-color var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
       .ticks span.is-active { background: var(--accent); opacity: 1; }
       .hint-touch { display: none; }
-      /* Touch screens swap pointer hints for touch ones; the strip has none,
-         so phones show only its progress ticks. */
+      /* Touch screens swap pointer hints for touch ones (the Ask dialog). */
       @media (hover: none), (max-width: 700px) {
         .hint-pointer { display: none; }
         .hint-touch { display: inline; }
@@ -404,7 +402,7 @@
         .horizon { --fw: calc(100vw - 80px); }
         .project-name { font-size: 24px; }
         .project-meta { font-size: 11px; }
-        .horizon-bar { grid-template-columns: 1fr; justify-items: center; gap: 14px; padding-bottom: 20px; }
+        .horizon-bar { padding-bottom: 20px; }
         .ask-launch .ask-label { display: none; }
       }
 
@@ -800,10 +798,7 @@
       </main>
 
       <footer class="horizon-bar">
-        <div class="horizon-hint">
-          <span class="mono hint-pointer">drag · scroll · ← →</span>
-          <span class="ticks" aria-hidden="true"></span>
-        </div>
+        <span class="ticks" aria-hidden="true"></span>
         <p class="tagline">
           <span>Anyone can ship code. Few craft experiences.</span>
           <span>AI is commoditized. Craft isn't.</span>
