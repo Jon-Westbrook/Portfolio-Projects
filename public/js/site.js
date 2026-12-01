@@ -53,6 +53,7 @@
       link: "/icsc/?p=templates-T01-Home",
       linkText: "View live project",
       slides: [
+        { src: "/assets/work/icsc-design-system.jpg", alt: "ICSC Design System: the site's pages laid out across phones, tablets and laptops." },
         { src: "/assets/work/icsc.jpg", alt: "ICSC site with city imagery and event content." }
       ]
     },
@@ -459,7 +460,7 @@
     if (document.hidden) return;
     line = (line + 1) % lines.length;
     showLine(line);
-  }, 6500);
+  }, 15000);
 
   // ---------- Name: the hover colour sweep, now and then on its own ----------
 
